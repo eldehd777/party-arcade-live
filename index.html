@@ -129,6 +129,57 @@
             </div>
           </div>
           <div id="gameSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- Universal Time Controls for Selected Game (+ Stopwatch Options) -->
+          <div class="mt-3 pt-3 border-t border-slate-800/90 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1 bg-slate-900/95 px-2.5 py-1.5 rounded-xl border border-slate-700/80">
+                <span class="text-slate-300 font-extrabold mr-1">⏱️ <span id="timeControlGameName" class="text-amber-300">연타 달리기 시합</span> 종료시간</span>
+                <button onclick="setSelectedGameDuration(10)" data-gdur="10" class="game-dur-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">10초</button>
+                <button onclick="setSelectedGameDuration(15)" data-gdur="15" class="game-dur-btn px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950">15초</button>
+                <button onclick="setSelectedGameDuration(20)" data-gdur="20" class="game-dur-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">20초</button>
+                <button onclick="setSelectedGameDuration(30)" data-gdur="30" class="game-dur-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">30초</button>
+                <button onclick="setSelectedGameDuration(45)" data-gdur="45" class="game-dur-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">45초</button>
+                <button onclick="setSelectedGameDuration(60)" data-gdur="60" class="game-dur-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">60초</button>
+                <input id="gameDurationCustom" type="number" min="5" max="180" value="15" onchange="setSelectedGameDuration(this.value)" title="직접 종료시간 입력 (5~180초)" class="w-14 ml-1 px-1.5 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-center font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400" />
+                <span class="text-slate-400 text-[11px]">초</span>
+              </div>
+
+              <div class="flex items-center gap-1 bg-slate-900/95 px-2.5 py-1.5 rounded-xl border border-slate-700/80">
+                <span class="text-slate-400 font-bold mr-0.5">🚦 시작 카운트</span>
+                <button onclick="setGameCountdown(0)" data-gcd="0" class="game-cd-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">즉시</button>
+                <button onclick="setGameCountdown(3)" data-gcd="3" class="game-cd-btn px-2 py-0.5 rounded-md font-bold bg-emerald-500 text-slate-950">3초</button>
+                <button onclick="setGameCountdown(5)" data-gcd="5" class="game-cd-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">5초</button>
+              </div>
+            </div>
+
+            <!-- Stopwatch-specific Controls (Target Seconds + Number Hide Seconds) -->
+            <div id="stopwatchControlBar" class="hidden flex flex-wrap items-center gap-2 bg-sky-950/35 px-3 py-2 rounded-xl border border-sky-500/30">
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-sky-300 font-extrabold mr-1">🎯 목표 시간</span>
+                <button onclick="setStopwatchTarget(5)" data-swtarget="5" class="sw-target-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">5초</button>
+                <button onclick="setStopwatchTarget(7)" data-swtarget="7" class="sw-target-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">7초</button>
+                <button onclick="setStopwatchTarget(10)" data-swtarget="10" class="sw-target-btn px-2 py-0.5 rounded-md font-bold bg-sky-400 text-slate-950">10초</button>
+                <button onclick="setStopwatchTarget(15)" data-swtarget="15" class="sw-target-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">15초</button>
+                <button onclick="setStopwatchTarget(20)" data-swtarget="20" class="sw-target-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">20초</button>
+                <input id="swTargetCustom" type="number" min="3" max="60" step="0.5" value="10" onchange="setStopwatchTarget(this.value)" title="목표 시간 직접 입력 (3~60초)" class="w-14 ml-1 px-1.5 py-0.5 rounded-md bg-slate-950 border border-sky-500/40 text-center font-mono font-bold text-sky-300 focus:outline-none focus:border-sky-400" />
+                <span class="text-slate-400 text-[11px]">초</span>
+              </div>
+
+              <div class="hidden sm:block w-px h-5 bg-slate-700 mx-1"></div>
+
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-amber-300 font-extrabold mr-1">🙈 숫자 사라짐</span>
+                <button onclick="setStopwatchHide(0)" data-swhide="0" class="sw-hide-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">0초(즉시)</button>
+                <button onclick="setStopwatchHide(1)" data-swhide="1" class="sw-hide-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">1초</button>
+                <button onclick="setStopwatchHide(2)" data-swhide="2" class="sw-hide-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">2초</button>
+                <button onclick="setStopwatchHide(3)" data-swhide="3" class="sw-hide-btn px-2 py-0.5 rounded-md font-bold bg-amber-400 text-slate-950">3초</button>
+                <button onclick="setStopwatchHide(5)" data-swhide="5" class="sw-hide-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white">5초</button>
+                <input id="swHideCustom" type="number" min="0" max="59" step="0.5" value="3" onchange="setStopwatchHide(this.value)" title="숫자가 가려지는 시점 (0~59초)" class="w-14 ml-1 px-1.5 py-0.5 rounded-md bg-slate-950 border border-amber-500/40 text-center font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400" />
+                <span class="text-slate-400 text-[11px]">초 후</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- STADIUM RUNNING RACE GRAPHIC CANVAS (for Tap Sprint Game) -->
@@ -678,6 +729,9 @@
       scoreView: 'round',    // round | total
       showAllRanks: false,
       timeLeft: 0,
+      countdownSec: 3,        // 0 (instant) | 3 | 5 (applies to all games)
+      stopwatchTargetSec: 10, // customizable stopwatch target (3~60s)
+      stopwatchHideSec: 3,    // customizable time when stopwatch numbers disappear (0~59s)
       roundId: 1,
       teams: TEAMS_TEMPLATE.map(t => ({ ...t, roundScore: 0, totalScore: 0 })),
       simPlayers: generateSimSoloPlayers(60),
@@ -870,6 +924,118 @@
         document.getElementById('gameTimerDisplay').textContent = curr.duration.toFixed(1) + 's';
       }
       updateStadiumVisibility();
+      syncTimeControlUI();
+    }
+
+    function syncTimeControlUI() {
+      const curr = GAMES.find(g => g.id === state.selectedGameId);
+      if (!curr) return;
+
+      const nameEl = document.getElementById('timeControlGameName');
+      if (nameEl) nameEl.textContent = curr.name;
+
+      const durInput = document.getElementById('gameDurationCustom');
+      if (durInput) durInput.value = curr.duration;
+
+      document.querySelectorAll('.game-dur-btn').forEach(btn => {
+        const active = Number(btn.dataset.gdur) === Number(curr.duration);
+        btn.className = active
+          ? 'game-dur-btn px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950'
+          : 'game-dur-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white';
+      });
+
+      document.querySelectorAll('.game-cd-btn').forEach(btn => {
+        const active = Number(btn.dataset.gcd) === Number(state.countdownSec);
+        btn.className = active
+          ? 'game-cd-btn px-2 py-0.5 rounded-md font-bold bg-emerald-500 text-slate-950'
+          : 'game-cd-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white';
+      });
+
+      const swBar = document.getElementById('stopwatchControlBar');
+      if (swBar) swBar.classList.toggle('hidden', state.selectedGameId !== 'ten');
+
+      const swTInput = document.getElementById('swTargetCustom');
+      if (swTInput) swTInput.value = state.stopwatchTargetSec;
+      document.querySelectorAll('.sw-target-btn').forEach(btn => {
+        const active = Number(btn.dataset.swtarget) === Number(state.stopwatchTargetSec);
+        btn.className = active
+          ? 'sw-target-btn px-2 py-0.5 rounded-md font-bold bg-sky-400 text-slate-950'
+          : 'sw-target-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white';
+      });
+
+      const swHInput = document.getElementById('swHideCustom');
+      if (swHInput) swHInput.value = state.stopwatchHideSec;
+      document.querySelectorAll('.sw-hide-btn').forEach(btn => {
+        const active = Number(btn.dataset.swhide) === Number(state.stopwatchHideSec);
+        btn.className = active
+          ? 'sw-hide-btn px-2 py-0.5 rounded-md font-bold bg-amber-400 text-slate-950'
+          : 'sw-hide-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300 hover:text-white';
+      });
+    }
+
+    function refreshStopwatchMeta() {
+      const sw = GAMES.find(g => g.id === 'ten');
+      if (!sw) return;
+      const t = state.stopwatchTargetSec;
+      const h = state.stopwatchHideSec;
+      sw.name = `${t}초를 멈춰라`;
+      sw.desc = h <= 0
+        ? `숫자 없이 감으로! 딱 ${t.toFixed(2)}초에 스톱`
+        : `${h}초 뒤 가려지는 타이머! 딱 ${t.toFixed(2)}초에 스톱`;
+    }
+
+    function setSelectedGameDuration(sec) {
+      if (state.isPlaying) { alert('게임 진행 중에는 종료시간을 변경할 수 없습니다.'); return; }
+      const val = Math.max(5, Math.min(180, Math.round(Number(sec) || 15)));
+      const curr = GAMES.find(g => g.id === state.selectedGameId);
+      if (curr) {
+        curr.duration = val;
+        if (curr.id === 'tap') {
+          curr.desc = `${val}초 동안 두 손가락으로 번갈아 연타해 100m 결승선 돌파!`;
+        }
+      }
+      renderGameSelector();
+      if (state.mode === 'sim') renderPhoneIdle('simPhoneContent');
+      if (state.mode === 'host') syncHostMetaToCloud('idle');
+      playTone(620, 0.04);
+    }
+
+    function setGameCountdown(sec) {
+      if (state.isPlaying) return;
+      state.countdownSec = Number(sec) || 0;
+      syncTimeControlUI();
+      playTone(540, 0.04);
+    }
+
+    function setStopwatchTarget(sec) {
+      if (state.isPlaying) { alert('게임 진행 중에는 목표 시간을 변경할 수 없습니다.'); return; }
+      const val = Math.max(3, Math.min(60, Math.round((Number(sec) || 10) * 10) / 10));
+      state.stopwatchTargetSec = val;
+      if (state.stopwatchHideSec >= val) {
+        state.stopwatchHideSec = Math.max(0, Math.floor(val - 1));
+      }
+      const sw = GAMES.find(g => g.id === 'ten');
+      if (sw && sw.duration < Math.ceil(val + 5)) {
+        sw.duration = Math.min(180, Math.ceil(val + 6));
+      }
+      refreshStopwatchMeta();
+      renderGameSelector();
+      if (state.mode === 'sim' && state.selectedGameId === 'ten') renderPhoneIdle('simPhoneContent');
+      if (state.mode === 'host') syncHostMetaToCloud('idle');
+      playTone(660, 0.05);
+    }
+
+    function setStopwatchHide(sec) {
+      if (state.isPlaying) { alert('게임 진행 중에는 변경할 수 없습니다.'); return; }
+      const maxHide = Math.max(0, state.stopwatchTargetSec - 0.5);
+      const raw = Number(sec);
+      const val = Number.isNaN(raw) ? 3 : Math.max(0, Math.min(maxHide, Math.round(raw * 10) / 10));
+      state.stopwatchHideSec = val;
+      refreshStopwatchMeta();
+      renderGameSelector();
+      if (state.mode === 'sim' && state.selectedGameId === 'ten') renderPhoneIdle('simPhoneContent');
+      if (state.mode === 'host') syncHostMetaToCloud('idle');
+      playTone(580, 0.05);
     }
 
     function selectGame(gameId) {
@@ -1003,8 +1169,9 @@
 
       const sorted = [...competitors].sort((a, b) => (b.roundScore || 0) - (a.roundScore || 0));
       const topScore = sorted.length ? (sorted[0].roundScore || 0) : 0;
-      // Dynamic finish line goal: grows smoothly as players sprint, minimum 900 pts = 100m
-      const finishGoal = Math.max(900, Math.ceil(topScore / 150) * 150 + 120);
+      const tapDur = (GAMES.find(g => g.id === 'tap') || { duration: 15 }).duration;
+      // Dynamic finish line goal scaled to chosen race duration
+      const finishGoal = Math.max(tapDur * 65, Math.ceil(topScore / 150) * 150 + 120);
 
       // 1. Stadium Night Sky & Crowd Grandstand Header
       const headerH = 54;
@@ -1330,10 +1497,18 @@
       const overlay = document.getElementById('countdownOverlay');
       const label = document.getElementById('countdownLabel');
       const numEl = document.getElementById('countdownNumber');
-      label.textContent = `${game.icon} ${game.name} — 준비하세요!`;
+      const cdSec = state.countdownSec;
+
+      if (cdSec <= 0) {
+        playTone(990, 0.25, 'triangle', 0.2);
+        beginActiveRound(game);
+        return;
+      }
+
+      label.textContent = `${game.icon} ${game.name} (${game.duration}초) — 준비하세요!`;
       overlay.classList.remove('hidden');
 
-      let count = 3;
+      let count = cdSec;
       numEl.textContent = count;
       playTone(660, 0.12);
 
@@ -1371,6 +1546,8 @@
           roundId: state.roundId,
           gameId: game.id,
           duration: game.duration,
+          stopwatchTargetSec: state.stopwatchTargetSec,
+          stopwatchHideSec: state.stopwatchHideSec,
           quizzes
         });
 
@@ -1383,7 +1560,8 @@
               if (!p.isBot) return;
               const sk = p.skill || 0.85;
               if (game.id === 'ten') {
-                if (state.timeLeft <= 6 && p.roundScore === 0) {
+                const elapsed = game.duration - state.timeLeft;
+                if (elapsed >= state.stopwatchTargetSec - 0.5 && p.roundScore === 0) {
                   const err = Math.random() * 1.9;
                   p.roundScore = Math.max(20, Math.round(1000 - err * 430));
                 }
@@ -1424,7 +1602,8 @@
               if (p.id === 'sim_me') return;
               const sk = p.skill || 0.85;
               if (game.id === 'ten') {
-                if (state.timeLeft <= 6 && p.roundScore === 0) {
+                const elapsed = game.duration - state.timeLeft;
+                if (elapsed >= state.stopwatchTargetSec - 0.5 && p.roundScore === 0) {
                   const err = Math.random() * 1.9;
                   p.roundScore = Math.max(20, Math.round(1000 - err * 430));
                 }
@@ -1444,7 +1623,8 @@
             state.teams.forEach(t => {
               if (t.id === 'lion') return;
               if (game.id === 'ten') {
-                if (state.timeLeft <= 6 && t.roundScore === 0) {
+                const elapsed = game.duration - state.timeLeft;
+                if (elapsed >= state.stopwatchTargetSec - 0.5 && t.roundScore === 0) {
                   const err = Math.random() * 1.6;
                   t.roundScore = Math.max(20, Math.round(1000 - err * 450));
                 }
@@ -1628,7 +1808,8 @@
           if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
           playTone(300 + Math.min(480, (hits % 14) * 32 + (combo >= 3 ? 80 : 0)), 0.035, 'triangle', 0.08);
 
-          const distM = Math.min(100, (hits * 1.15));
+          const tapDur = (GAMES.find(g => g.id === 'tap') || { duration: 15 }).duration;
+          const distM = Math.min(100, (hits / Math.max(30, tapDur * 5.8)) * 100);
           distEl.textContent = `${distM.toFixed(1)}m`;
           cntEl.textContent = `${hits} STEP`;
           speedEl.textContent = `⚡ ${tps.toFixed(1)} /초`;
@@ -1703,15 +1884,21 @@
         activeCleanupFns.push(() => window.removeEventListener('devicemotion', motionHandler));
       }
 
-      /* --- GAME 3: 10초를 멈춰라 --- */
+      /* --- GAME 3: 목표 시간 멈추기 (커스텀 스탑워치) --- */
       else if (gameId === 'ten') {
+        const targetSec = Number(state.stopwatchTargetSec) || 10;
+        const hideSec = Math.max(0, Number(state.stopwatchHideSec));
         const startTs = performance.now();
         let stopped = false;
+        const hintLabel = hideSec <= 0
+          ? `숫자가 처음부터 숨겨집니다! 감으로 ${targetSec.toFixed(2)}초!`
+          : `${hideSec}초 후 숫자가 사라집니다! 감으로 ${targetSec.toFixed(2)}초!`;
         el.innerHTML = `
           <div class="w-full h-full flex flex-col items-center justify-between py-6 text-center">
             <div>
-              <div class="text-xs text-sky-300 font-bold">3초 후 숫자가 사라집니다! 감으로 10.00초!</div>
-              <div id="tenClock" class="font-mono text-6xl font-black text-white mt-6">0.00</div>
+              <div class="inline-block px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-xs text-sky-300 font-black mb-2">🎯 목표: ${targetSec.toFixed(2)}초</div>
+              <div class="text-xs text-slate-300 font-bold">${hintLabel}</div>
+              <div id="tenClock" class="font-mono text-6xl font-black text-white mt-5">${hideSec <= 0 ? '?.??' : '0.00'}</div>
               <div id="tenResult" class="text-sm font-bold text-amber-300 mt-3 min-h-[24px]"></div>
             </div>
             <button id="tenStopBtn" class="glow-btn w-48 h-48 rounded-full bg-gradient-to-br from-sky-400 to-indigo-600 text-white font-black text-2xl shadow-2xl border-4 border-sky-200">STOP!</button>
@@ -1724,7 +1911,7 @@
         const iv = setInterval(() => {
           if (stopped) return;
           const sec = (performance.now() - startTs) / 1000;
-          clk.textContent = sec < 3 ? sec.toFixed(2) : '?.??';
+          clk.textContent = (hideSec > 0 && sec < hideSec) ? sec.toFixed(2) : '?.??';
         }, 30);
         activeCleanupFns.push(() => clearInterval(iv));
 
@@ -1734,10 +1921,10 @@
           stopped = true;
           clearInterval(iv);
           const sec = (performance.now() - startTs) / 1000;
-          const diff = Math.abs(10 - sec);
+          const diff = Math.abs(targetSec - sec);
           const pts = Math.max(0, Math.round(1000 - diff * 350));
           clk.textContent = sec.toFixed(2) + 's';
-          res.textContent = `오차 ${diff.toFixed(2)}초 → ${pts}점!`;
+          res.textContent = `목표 ${targetSec.toFixed(2)}초 · 오차 ${diff.toFixed(2)}초 → ${pts}점!`;
           btn.disabled = true;
           btn.classList.add('opacity-40');
           playTone(pts > 800 ? 880 : 440, 0.2, 'triangle', 0.16);
@@ -1997,6 +2184,8 @@
               playStyle: state.playStyle,
               gameId: state.selectedGameId,
               duration: game ? game.duration : 15,
+              stopwatchTargetSec: state.stopwatchTargetSec,
+              stopwatchHideSec: state.stopwatchHideSec,
               status,
               roundId: state.roundId,
               quizzes,
@@ -2280,8 +2469,18 @@
         }
       };
 
-      const startGameOnPhone = (gameId, roundId, incomingQuizzes) => {
+      const startGameOnPhone = (gameId, roundId, incomingQuizzes, incomingDuration, incomingSwTarget, incomingSwHide) => {
         if (incomingQuizzes) quizzes = incomingQuizzes;
+        if (incomingDuration) {
+          const gObj = GAMES.find(g => g.id === gameId);
+          if (gObj) gObj.duration = Number(incomingDuration) || gObj.duration;
+        }
+        if (incomingSwTarget !== undefined && incomingSwTarget !== null) {
+          state.stopwatchTargetSec = Number(incomingSwTarget) || 10;
+        }
+        if (incomingSwHide !== undefined && incomingSwHide !== null) {
+          state.stopwatchHideSec = Number(incomingSwHide);
+        }
         currentPlayerRoundId = roundId || (currentPlayerRoundId + 1);
         myRoundScore = 0;
         document.getElementById('realPlayerScore').textContent = '0';
@@ -2303,7 +2502,7 @@
       const handleHostMsg = (msg) => {
         if (msg.roomCode !== code) return;
         if (msg.type === 'START_GAME') {
-          startGameOnPhone(msg.gameId, msg.roundId, msg.quizzes);
+          startGameOnPhone(msg.gameId, msg.roundId, msg.quizzes, msg.duration, msg.stopwatchTargetSec, msg.stopwatchHideSec);
         } else if (msg.type === 'END_GAME') {
           endGameOnPhone(msg.winner);
         }
@@ -2351,7 +2550,7 @@
 
             if (d.meta.status === 'playing' && (lastPlayerGameState !== 'playing' || currentPlayerRoundId !== d.meta.roundId)) {
               lastPlayerGameState = 'playing';
-              startGameOnPhone(d.meta.gameId, d.meta.roundId, d.meta.quizzes);
+              startGameOnPhone(d.meta.gameId, d.meta.roundId, d.meta.quizzes, d.meta.duration, d.meta.stopwatchTargetSec, d.meta.stopwatchHideSec);
             } else if (d.meta.status === 'ended' && lastPlayerGameState === 'playing') {
               lastPlayerGameState = 'ended';
               endGameOnPhone(d.meta.winner);
