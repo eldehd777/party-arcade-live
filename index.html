@@ -175,13 +175,15 @@
         <!-- Host Connected Players (visible in Host mode) -->
         <div id="hostParticipantsBox" class="hidden glass rounded-2xl p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-200">👥 실시간 접속 참가자 (<span id="connectedCount" class="text-emerald-400 font-mono">0</span> / 100명+)</h3>
-            <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-200">👥 실시간 접속 참가자 (<span id="connectedCount" class="text-emerald-400 font-mono">0</span> / 100명+) <span id="connectedBreakdown" class="text-[11px] text-slate-400 font-normal"></span></h3>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="fillHostVirtualPlayers(50)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-bold">🤖 가상 50명 채우기</button>
+              <button onclick="removeHostVirtualPlayers()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-900/50 text-slate-300 hover:text-amber-300 border border-slate-700 text-xs font-semibold">🧹 가상 명단 제거</button>
               <button onclick="sendConnectedToRaffle()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-bold">🎁 이 명단으로 경품 추첨</button>
-              <button onclick="clearConnectedPlayers()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-slate-400 hover:text-rose-300 border border-slate-700 text-xs font-semibold">명단 비우기</button>
+              <button onclick="clearConnectedPlayers()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-slate-400 hover:text-rose-300 border border-slate-700 text-xs font-semibold">전체 비우기</button>
             </div>
           </div>
-          <div id="connectedList" class="flex flex-wrap gap-1.5 text-xs text-slate-400 max-h-40 overflow-y-auto pr-1">아직 접속한 참가자가 없습니다. 위 QR 코드를 스캔하거나 방 코드를 입력해 입장하세요!</div>
+          <div id="connectedList" class="flex flex-wrap gap-1.5 text-xs text-slate-400 max-h-44 overflow-y-auto pr-1">아직 접속한 참가자가 없습니다. 위 QR 코드를 스캔하거나 방 코드를 입력해 입장하세요!</div>
         </div>
       </div>
 
@@ -619,6 +621,29 @@
       return players;
     }
 
+    function generateHostVirtualPlayers(count = 50) {
+      const shuffledAvatars = [...AVATARS].sort(() => Math.random() - 0.5);
+      const players = {};
+      const used = new Set();
+      for (let i = 0; i < count; i++) {
+        let nm = LAST_NAMES[(i * 3 + Math.floor(i / 4)) % LAST_NAMES.length] + FIRST_NAMES[(i * 5 + Math.floor(i / 3)) % FIRST_NAMES.length];
+        if (used.has(nm)) nm += String((i % 9) + 1);
+        used.add(nm);
+        players['vhost_' + (i + 1)] = {
+          id: 'vhost_' + (i + 1),
+          name: nm,
+          emoji: shuffledAvatars[i % shuffledAvatars.length],
+          color: RUNNER_COLORS[i % RUNNER_COLORS.length],
+          teamId: TEAMS_TEMPLATE[i % TEAMS_TEMPLATE.length].id,
+          roundScore: 0,
+          totalScore: 0,
+          isBot: true,
+          skill: 0.55 + Math.random() * 0.75
+        };
+      }
+      return players;
+    }
+
     let quizzes = JSON.parse(localStorage.getItem('party_arcade_quizzes_v2') || 'null') || [...DEFAULT_QUIZZES];
 
     let state = {
@@ -634,7 +659,7 @@
       teams: TEAMS_TEMPLATE.map(t => ({ ...t, roundScore: 0, totalScore: 0 })),
       simPlayers: generateSimSoloPlayers(60),
       roomCode: String(Math.floor(1000 + Math.random() * 9000)),
-      players: {},           // Host live connected players: { id: { id, name, emoji, color, teamId, roundScore, totalScore } }
+      players: generateHostVirtualPlayers(50), // Preloaded 50 virtual participants visible immediately on Host screen!
       cloudEnabled: false
     };
 
@@ -1322,6 +1347,35 @@
           duration: game.duration,
           quizzes
         });
+
+        // Animate any virtual test players on Host screen alongside real phones
+        const hasHostBots = Object.values(state.players).some(p => p.isBot);
+        if (hasHostBots) {
+          aiInterval = setInterval(() => {
+            if (!state.isPlaying) return;
+            Object.values(state.players).forEach(p => {
+              if (!p.isBot) return;
+              const sk = p.skill || 0.85;
+              if (game.id === 'ten') {
+                if (state.timeLeft <= 6 && p.roundScore === 0) {
+                  const err = Math.random() * 1.9;
+                  p.roundScore = Math.max(20, Math.round(1000 - err * 430));
+                }
+              } else if (game.id === 'reaction') {
+                if (Math.random() < 0.18 && p.roundScore < 980) {
+                  p.roundScore += Math.floor((110 + Math.random() * 170) * sk);
+                }
+              } else if (game.id === 'quiz') {
+                if (Math.random() < 0.16 * sk) p.roundScore += 100;
+              } else {
+                const burst = Math.random() < 0.15 ? 1.8 : 1;
+                p.roundScore += Math.floor((Math.random() * 34 + 6) * sk * burst);
+              }
+            });
+            if (state.playStyle === 'team') recalcHostTeamAverages();
+            else scheduleRenderRaceBars();
+          }, 380);
+        }
       }
 
       if (state.mode === 'sim') {
@@ -1956,6 +2010,7 @@
 
     async function initHostNetwork() {
       updateQrUrl();
+      renderConnectedPlayers();
       const statusEl = document.getElementById('peerStatusBadge');
       statusEl.textContent = '서버 연결 확인 중...';
 
@@ -2047,16 +2102,50 @@
 
     function renderConnectedPlayers() {
       const list = Object.values(state.players);
+      const botCnt = list.filter(p => p.isBot).length;
+      const realCnt = list.length - botCnt;
       document.getElementById('connectedCount').textContent = list.length;
+      const bd = document.getElementById('connectedBreakdown');
+      if (bd) {
+        bd.textContent = botCnt > 0 ? `(가상 ${botCnt}명 · 실제 ${realCnt}명)` : (realCnt > 0 ? `(실제 참가자 ${realCnt}명)` : '');
+      }
       const box = document.getElementById('connectedList');
       if (list.length === 0) {
-        box.textContent = '아직 접속한 참가자가 없습니다. 위 QR 코드를 스캔하거나 방 코드를 입력해 입장하세요!';
+        box.textContent = '아직 접속한 참가자가 없습니다. 위 QR 코드를 스캔하거나 [🤖 가상 50명 채우기]를 눌러보세요!';
         return;
       }
       box.innerHTML = list.map(p => {
         const sub = state.playStyle === 'team' ? ` · ${(TEAMS_TEMPLATE.find(x => x.id === p.teamId) || {}).name || ''}` : '';
-        return `<span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-semibold">${p.emoji || '🏃'} ${escapeHtml(p.name)}${sub}</span>`;
+        const chipCls = p.isBot
+          ? 'bg-slate-800/80 border-slate-700/80 text-slate-300'
+          : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200';
+        return `<span class="px-2.5 py-1 rounded-full border font-semibold ${chipCls}">${p.emoji || '🏃'} ${escapeHtml(p.name)}${sub}</span>`;
       }).join('');
+    }
+
+    function fillHostVirtualPlayers(count = 50) {
+      const virtuals = generateHostVirtualPlayers(count);
+      // Keep any real connected players and add/refresh 50 virtual players
+      const next = {};
+      Object.values(state.players).forEach(p => { if (!p.isBot) next[p.id] = p; });
+      Object.assign(next, virtuals);
+      state.players = next;
+      runnerAnimState.clear();
+      renderConnectedPlayers();
+      renderRaceBars();
+      renderPodiumData();
+      playTone(680, 0.08);
+    }
+
+    function removeHostVirtualPlayers() {
+      const next = {};
+      Object.values(state.players).forEach(p => { if (!p.isBot) next[p.id] = p; });
+      state.players = next;
+      runnerAnimState.clear();
+      renderConnectedPlayers();
+      renderRaceBars();
+      renderPodiumData();
+      playTone(360, 0.08);
     }
 
     async function clearConnectedPlayers() {
