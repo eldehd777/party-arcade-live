@@ -53,7 +53,7 @@
         </div>
       </div>
 
-      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+      <nav id="adminNav" class="hidden flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
         <button onclick="switchMode('sim')" id="tab-sim" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">⚡ 바로 체험하기</button>
         <button onclick="switchMode('host')" id="tab-host" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">🖥️ 호스트 큰 화면</button>
         <button onclick="switchMode('player')" id="tab-player" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">📱 참가자 폰 접속</button>
@@ -63,7 +63,8 @@
 
       <div class="flex items-center gap-2">
         <button onclick="toggleSound()" id="soundBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">🔊 사운드 ON</button>
-        <button onclick="resetAllScores()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-xs font-semibold border border-slate-700 text-slate-300">초기화</button>
+        <button id="resetScoresBtn" onclick="resetAllScores()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-xs font-semibold border border-slate-700 text-slate-300">초기화</button>
+        <button id="adminLogoutBtn" onclick="logoutAdmin()" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-[11px] font-semibold border border-slate-700 text-slate-400">🔒 관리자 종료</button>
       </div>
     </div>
   </header>
@@ -72,7 +73,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto p-4">
 
     <!-- ==================== 1. SPLIT SIMULATION / HOST VIEW ==================== -->
-    <section id="view-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <section id="view-stage" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- Left / Full: Host Big Screen -->
       <div id="hostPanel" class="lg:col-span-8 space-y-4">
         <!-- Room & PlayStyle Status Bar -->
@@ -275,6 +276,9 @@
           <div id="realPhoneContent" class="flex-1 p-4 flex flex-col justify-center items-center relative overflow-hidden"></div>
         </div>
       </div>
+      <div id="guestAdminFooter" class="mt-4 text-center">
+        <button onclick="openAdminLoginModal()" class="text-[11px] text-slate-600 hover:text-slate-400 transition">🔒 관리자</button>
+      </div>
     </section>
 
     <!-- ==================== 3. RAFFLE VIEW ==================== -->
@@ -405,6 +409,25 @@
   </main>
 
   <!-- ==================== MODALS ==================== -->
+  <!-- Admin PIN Login Modal -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-6 max-w-xs w-full text-center space-y-4">
+      <div class="text-4xl">🔐</div>
+      <div>
+        <h3 class="text-lg font-black">관리자 인증</h3>
+        <p class="text-xs text-slate-400 mt-1">호스트 · 시뮬레이션 · 경품 추첨 · 시상식 화면은 관리자 전용입니다.</p>
+      </div>
+      <form id="adminPinForm" onsubmit="submitAdminPin(event)" class="space-y-3">
+        <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="관리자 PIN 입력" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center font-mono text-2xl font-black tracking-widest text-amber-400 focus:outline-none focus:border-amber-400" />
+        <div id="adminPinError" class="hidden text-xs font-bold text-rose-400">PIN 번호가 올바르지 않습니다.</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeAdminLoginModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-xs text-slate-300">취소</button>
+          <button type="submit" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">관리자 입장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- QR Modal -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-sm w-full text-center space-y-4">
@@ -756,6 +779,9 @@
        5. MODE SWITCHING & RENDERING
     ========================================================================= */
     function switchMode(mode) {
+      if (!isAdminMode && mode !== 'player') {
+        mode = 'player';
+      }
       state.mode = mode;
       stopGameLoop(false);
       if (hostPollInterval) { clearInterval(hostPollInterval); hostPollInterval = null; }
@@ -1938,7 +1964,7 @@
       const modeText = document.getElementById('qrModeText');
       if (modeText) modeText.textContent = state.playStyle === 'solo' ? '개인전 (이름만 입력)' : '팀전 (6팀 대항)';
 
-      const baseUrl = location.href.split('?')[0];
+      const baseUrl = location.href.split('?')[0].replace(/\/admin\/?$/i, '');
       const joinUrl = `${baseUrl}?room=${state.roomCode}${state.playStyle === 'team' ? '&style=team' : ''}`;
       const qrImg = document.getElementById('qrImage');
       if (qrImg) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(joinUrl)}`;
@@ -2651,18 +2677,94 @@
     }
 
     /* =========================================================================
-       13. BOOTSTRAP
+       13. ADMIN AUTH & BOOTSTRAP (PUBLIC = PLAYER ONLY, /admin = FULL HOST UI)
     ========================================================================= */
+    const ADMIN_PIN = '7777';
+    let isAdminMode = sessionStorage.getItem('pa_is_admin') === '1';
+
+    function applyAdminVisibility() {
+      const nav = document.getElementById('adminNav');
+      const resetBtn = document.getElementById('resetScoresBtn');
+      const logoutBtn = document.getElementById('adminLogoutBtn');
+      const guestFooter = document.getElementById('guestAdminFooter');
+      if (nav) nav.classList.toggle('hidden', !isAdminMode);
+      if (resetBtn) resetBtn.classList.toggle('hidden', !isAdminMode);
+      if (logoutBtn) logoutBtn.classList.toggle('hidden', !isAdminMode);
+      if (guestFooter) guestFooter.classList.toggle('hidden', isAdminMode);
+    }
+
+    function openAdminLoginModal() {
+      if (isAdminMode) {
+        switchMode('host');
+        return;
+      }
+      const modal = document.getElementById('adminLoginModal');
+      const input = document.getElementById('adminPinInput');
+      const err = document.getElementById('adminPinError');
+      if (err) err.classList.add('hidden');
+      if (input) input.value = '';
+      if (modal) modal.classList.remove('hidden');
+      setTimeout(() => { try { input.focus(); } catch (_) {} }, 50);
+    }
+
+    function closeAdminLoginModal() {
+      const modal = document.getElementById('adminLoginModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function submitAdminPin(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPinInput');
+      const err = document.getElementById('adminPinError');
+      if (input.value.trim() === ADMIN_PIN) {
+        isAdminMode = true;
+        sessionStorage.setItem('pa_is_admin', '1');
+        closeAdminLoginModal();
+        applyAdminVisibility();
+        playTone(820, 0.12, 'triangle', 0.14);
+        switchMode('host');
+      } else {
+        if (err) err.classList.remove('hidden');
+        playTone(180, 0.18, 'sawtooth', 0.12);
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminMode = false;
+      sessionStorage.removeItem('pa_is_admin');
+      applyAdminVisibility();
+      switchMode('player');
+    }
+
     renderGameSelector();
     loadSampleNames();
 
     const urlParams = new URLSearchParams(window.location.search);
     const paramRoom = urlParams.get('room');
+    const wantsAdmin = /\/admin\/?$/i.test(window.location.pathname) || urlParams.get('admin') === '1';
+
     if (paramRoom) {
       document.getElementById('joinCodeInput').value = paramRoom;
-      switchMode('player');
+    }
+
+    applyAdminVisibility();
+
+    if (wantsAdmin) {
+      if (isAdminMode) {
+        switchMode('host');
+      } else {
+        switchMode('player');
+        openAdminLoginModal();
+      }
+    } else if (isAdminMode && !paramRoom) {
+      switchMode('host');
     } else {
-      switchMode('sim');
+      // Regular participants ALWAYS see ONLY the clean game participation view!
+      isAdminMode = false;
+      applyAdminVisibility();
+      switchMode('player');
     }
   </script>
 </body>
