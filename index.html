@@ -756,6 +756,7 @@
     let myPlayerColor = RUNNER_COLORS[Math.floor(Math.random() * RUNNER_COLORS.length)];
     let myPlayerName = '';
     let myRoundScore = 0;
+    let myRoundDetail = '';
     let currentPlayerRoundId = 0;
     let lastPlayerGameState = 'idle';
 
@@ -1104,8 +1105,11 @@
         const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
         const isMe = state.mode === 'sim' && ((state.playStyle === 'team' && t.id === 'lion') || (state.playStyle === 'solo' && t.id === 'sim_me'));
         const barColor = t.color || '#f59e0b';
+        const detailBadge = (state.scoreView === 'round' && t.roundDetail)
+          ? `<span class="hidden sm:inline-block ml-1.5 px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-[11px] font-bold ${idx === 0 ? 'text-amber-300 border-amber-500/40' : 'text-sky-300'} shrink-0">${escapeHtml(t.roundDetail)}</span>`
+          : '';
         return `
-          <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="flex items-center gap-2 sm:gap-3">
             <div class="w-9 text-center font-black text-xs sm:text-sm ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">${rankBadge}</div>
             <div class="w-24 sm:w-32 flex items-center gap-1.5 shrink-0">
               <span class="text-lg sm:text-xl">${t.emoji || '🏃'}</span>
@@ -1116,6 +1120,7 @@
                 <span class="text-xs font-black text-slate-950 drop-shadow-sm">${t.emoji || '🏃'}</span>
               </div>
             </div>
+            ${detailBadge}
             <div class="w-16 text-right font-mono font-black text-xs sm:text-sm ${idx === 0 ? 'text-amber-400' : 'text-slate-200'}">${Math.round(val).toLocaleString()}</div>
           </div>
         `;
@@ -1220,8 +1225,9 @@
       ctx.fillStyle = '#fbbf24';
       ctx.font = '900 14px Pretendard, sans-serif';
       ctx.textAlign = 'center';
+      const leadDetail = sorted.length && sorted[0].roundDetail ? ` · ${sorted[0].roundDetail}` : '';
       const leadText = sorted.length && topScore > 0
-        ? `🥇 선두 ${sorted[0].name} (${Math.round(topScore)}점)`
+        ? `🥇 선두 ${sorted[0].name}${leadDetail || ` (${Math.round(topScore)}점)`}`
         : (state.isPlaying ? '🔥 전력 질주 시작!!' : '출발선 대기 중 — 게임 시작을 누르세요!');
       ctx.fillText(`100m SPRINT  |  ${leadText}`, W / 2, 30);
 
@@ -1481,11 +1487,12 @@
       }
       const game = GAMES.find(g => g.id === state.selectedGameId);
       state.roundId++;
-      state.teams.forEach(t => t.roundScore = 0);
-      Object.values(state.simPlayers).forEach(p => p.roundScore = 0);
-      Object.values(state.players).forEach(p => p.roundScore = 0);
+      state.teams.forEach(t => { t.roundScore = 0; t.roundDetail = ''; t._stat = 0; t._msList = []; });
+      Object.values(state.simPlayers).forEach(p => { p.roundScore = 0; p.roundDetail = ''; p._stat = 0; p._msList = []; });
+      Object.values(state.players).forEach(p => { p.roundScore = 0; p.roundDetail = ''; p._stat = 0; p._msList = []; });
       runnerAnimState.clear();
       myRoundScore = 0;
+      myRoundDetail = '';
       document.getElementById('simMyScore').textContent = '0';
       document.getElementById('bigScreenLiveBanner').classList.add('hidden');
       setScoreView('round');
@@ -1532,6 +1539,57 @@
       }, 750);
     }
 
+    function stepBotPerformance(entity, game, elapsed) {
+      const sk = entity.skill || 0.85;
+      if (game.id === 'ten') {
+        if (elapsed >= state.stopwatchTargetSec - 0.5 && entity.roundScore === 0) {
+          const err = +(Math.random() * 1.45 * (1.25 - sk * 0.55)).toFixed(2);
+          const sign = Math.random() < 0.5 ? -1 : 1;
+          const stoppedAt = Math.max(0.5, +(state.stopwatchTargetSec + sign * err).toFixed(2));
+          entity.roundScore = Math.max(20, Math.round(1000 - err * 350));
+          entity.roundDetail = `${stoppedAt.toFixed(2)}초 (오차 ${err.toFixed(2)}초)`;
+        }
+      } else if (game.id === 'reaction') {
+        if (!entity._msList) entity._msList = [];
+        if (entity._msList.length < 3 && Math.random() < 0.19) {
+          const ms = Math.round((155 + Math.random() * 210) * (1.25 - sk * 0.35));
+          const pts = Math.max(50, Math.round(400 - ms * 0.6));
+          entity._msList.push(ms);
+          entity.roundScore += pts;
+          const avg = Math.round(entity._msList.reduce((a, b) => a + b, 0) / entity._msList.length);
+          const best = Math.min(...entity._msList);
+          entity.roundDetail = `평균 ${avg}ms (최고 ${best}ms)`;
+        }
+      } else if (game.id === 'quiz') {
+        if (Math.random() < 0.16 * sk) {
+          entity._stat = (entity._stat || 0) + 1;
+          entity.roundScore += 100;
+          entity.roundDetail = `${entity._stat}문제 정답`;
+        }
+      } else if (game.id === 'tap') {
+        const burst = Math.random() < 0.15 ? 1.8 : 1;
+        const addHits = Math.max(1, Math.round((Math.random() * 2.4 + 0.8) * sk * burst));
+        entity._stat = (entity._stat || 0) + addHits;
+        entity.roundScore += addHits * 15;
+        const rate = (entity._stat / Math.max(1, elapsed)).toFixed(1);
+        entity.roundDetail = `${entity._stat}회 연타 (${rate}/초)`;
+      } else if (game.id === 'shake') {
+        const addShakes = Math.max(1, Math.round((Math.random() * 2.2 + 0.6) * sk));
+        entity._stat = (entity._stat || 0) + addShakes;
+        const gold = Math.floor(entity._stat / 10);
+        entity.roundScore = entity._stat * 12 + gold * 28;
+        entity.roundDetail = `${entity._stat}회 흔들기 (황금 ${gold}개)`;
+      } else if (game.id === 'mole') {
+        if (Math.random() < 0.55 * sk) {
+          const isGold = Math.random() < 0.25;
+          entity._stat = (entity._stat || 0) + 1;
+          entity._gold = (entity._gold || 0) + (isGold ? 1 : 0);
+          entity.roundScore += isGold ? 30 : 10;
+          entity.roundDetail = `${entity._stat}마리 처치 (황금 ${entity._gold})`;
+        }
+      }
+    }
+
     function beginActiveRound(game) {
       state.isPlaying = true;
       state.timeLeft = game.duration;
@@ -1556,25 +1614,9 @@
         if (hasHostBots) {
           aiInterval = setInterval(() => {
             if (!state.isPlaying) return;
+            const elapsed = Math.max(0.4, game.duration - state.timeLeft);
             Object.values(state.players).forEach(p => {
-              if (!p.isBot) return;
-              const sk = p.skill || 0.85;
-              if (game.id === 'ten') {
-                const elapsed = game.duration - state.timeLeft;
-                if (elapsed >= state.stopwatchTargetSec - 0.5 && p.roundScore === 0) {
-                  const err = Math.random() * 1.9;
-                  p.roundScore = Math.max(20, Math.round(1000 - err * 430));
-                }
-              } else if (game.id === 'reaction') {
-                if (Math.random() < 0.18 && p.roundScore < 980) {
-                  p.roundScore += Math.floor((110 + Math.random() * 170) * sk);
-                }
-              } else if (game.id === 'quiz') {
-                if (Math.random() < 0.16 * sk) p.roundScore += 100;
-              } else {
-                const burst = Math.random() < 0.15 ? 1.8 : 1;
-                p.roundScore += Math.floor((Math.random() * 34 + 6) * sk * burst);
-              }
+              if (p.isBot) stepBotPerformance(p, game, elapsed);
             });
             if (state.playStyle === 'team') recalcHostTeamAverages();
             else scheduleRenderRaceBars();
@@ -1583,13 +1625,17 @@
       }
 
       if (state.mode === 'sim') {
-        mountMiniGame('simPhoneContent', game.id, (deltaOrAbsolute, isAbsolute = false) => {
+        mountMiniGame('simPhoneContent', game.id, (deltaOrAbsolute, isAbsolute = false, detailStr = '') => {
           myRoundScore = isAbsolute ? Math.max(0, Math.round(deltaOrAbsolute)) : Math.max(0, myRoundScore + deltaOrAbsolute);
+          if (detailStr) myRoundDetail = detailStr;
           document.getElementById('simMyScore').textContent = myRoundScore;
           if (state.playStyle === 'solo') {
             state.simPlayers['sim_me'].roundScore = myRoundScore;
+            if (detailStr) state.simPlayers['sim_me'].roundDetail = detailStr;
           } else {
-            state.teams.find(t => t.id === 'lion').roundScore = myRoundScore;
+            const lion = state.teams.find(t => t.id === 'lion');
+            lion.roundScore = myRoundScore;
+            if (detailStr) lion.roundDetail = detailStr;
           }
           scheduleRenderRaceBars();
         });
@@ -1597,46 +1643,14 @@
         // AI opponents simulation (supports 60~100 solo players OR 5 AI teams!)
         aiInterval = setInterval(() => {
           if (!state.isPlaying) return;
+          const elapsed = Math.max(0.4, game.duration - state.timeLeft);
           if (state.playStyle === 'solo') {
             Object.values(state.simPlayers).forEach(p => {
-              if (p.id === 'sim_me') return;
-              const sk = p.skill || 0.85;
-              if (game.id === 'ten') {
-                const elapsed = game.duration - state.timeLeft;
-                if (elapsed >= state.stopwatchTargetSec - 0.5 && p.roundScore === 0) {
-                  const err = Math.random() * 1.9;
-                  p.roundScore = Math.max(20, Math.round(1000 - err * 430));
-                }
-              } else if (game.id === 'reaction') {
-                if (Math.random() < 0.18 && p.roundScore < 980) {
-                  p.roundScore += Math.floor((110 + Math.random() * 170) * sk);
-                }
-              } else if (game.id === 'quiz') {
-                if (Math.random() < 0.18 * sk) p.roundScore += 100;
-              } else {
-                // Realistic bursty sprinting so overtaking happens constantly!
-                const burst = Math.random() < 0.15 ? 1.8 : 1;
-                p.roundScore += Math.floor((Math.random() * 34 + 6) * sk * burst);
-              }
+              if (p.id !== 'sim_me') stepBotPerformance(p, game, elapsed);
             });
           } else {
             state.teams.forEach(t => {
-              if (t.id === 'lion') return;
-              if (game.id === 'ten') {
-                const elapsed = game.duration - state.timeLeft;
-                if (elapsed >= state.stopwatchTargetSec - 0.5 && t.roundScore === 0) {
-                  const err = Math.random() * 1.6;
-                  t.roundScore = Math.max(20, Math.round(1000 - err * 450));
-                }
-              } else if (game.id === 'reaction') {
-                if (Math.random() < 0.22 && t.roundScore < 950) {
-                  t.roundScore += Math.floor(120 + Math.random() * 180);
-                }
-              } else if (game.id === 'quiz') {
-                if (Math.random() < 0.25) t.roundScore += 100;
-              } else {
-                t.roundScore += Math.floor(Math.random() * 38 + 8);
-              }
+              if (t.id !== 'lion') stepBotPerformance(t, game, elapsed);
             });
           }
           scheduleRenderRaceBars();
@@ -1680,12 +1694,25 @@
         const top = sorted[0];
         const banner = document.getElementById('bigScreenLiveBanner');
         if (top) {
-          const top3Str = sorted.slice(0, 3).map((x, i) => `${['🥇','🥈','🥉'][i]} ${escapeHtml(x.name)} (${Math.round(x.roundScore || 0).toLocaleString()}점)`).join('  ·  ');
+          const topRecordHtml = top.roundDetail
+            ? `<div class="mt-2 inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 font-extrabold text-sm sm:text-base">✨ 1등 기록: ${escapeHtml(top.roundDetail)}</div>`
+            : '';
+          const top3Cards = sorted.slice(0, 3).map((x, i) => {
+            const rec = x.roundDetail ? `<div class="text-[11px] font-bold text-sky-300 mt-0.5">${escapeHtml(x.roundDetail)}</div>` : '';
+            return `
+              <div class="px-3 py-2 rounded-xl bg-slate-950/75 border ${i === 0 ? 'border-amber-400/50' : 'border-slate-800'} text-center">
+                <div class="text-xs font-black ${i === 0 ? 'text-amber-300' : 'text-slate-200'}">${['🥇 1위','🥈 2위','🥉 3위'][i]} ${x.emoji || '🏃'} ${escapeHtml(x.name)}</div>
+                <div class="text-[11px] font-mono text-slate-400">${Math.round(x.roundScore || 0).toLocaleString()}점</div>
+                ${rec}
+              </div>
+            `;
+          }).join('');
           banner.classList.remove('hidden');
           banner.innerHTML = `
             <div class="text-xs font-bold text-amber-400">라운드 종료 ${isPractice ? '(연습 판 - 누적 미반영)' : '· 종합 점수 반영 완료!'}</div>
-            <div class="text-2xl font-black mt-1">🏆 라운드 1위: ${top.emoji || '🏃'} ${escapeHtml(top.name)} (${Math.round(top.roundScore || 0).toLocaleString()}점)</div>
-            <div class="text-xs text-slate-300 mt-1.5">${top3Str}</div>
+            <div class="text-2xl sm:text-3xl font-black mt-1">🏆 라운드 1위: ${top.emoji || '🏃'} ${escapeHtml(top.name)} <span class="text-amber-300">(${Math.round(top.roundScore || 0).toLocaleString()}점)</span></div>
+            ${topRecordHtml}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 max-w-2xl mx-auto">${top3Cards}</div>
           `;
         }
 
@@ -1693,11 +1720,12 @@
           const myRank = state.playStyle === 'solo'
             ? sorted.findIndex(p => p.id === 'sim_me') + 1
             : sorted.findIndex(t => t.id === 'lion') + 1;
-          renderPhoneIdle('simPhoneContent', `라운드 종료! 내 최종 순위: ${myRank}위 / ${sorted.length}명 (${myRoundScore.toLocaleString()}점)`);
+          const myRecText = myRoundDetail ? ` · ${myRoundDetail}` : '';
+          renderPhoneIdle('simPhoneContent', `라운드 종료! 내 최종 순위: ${myRank}위 / ${sorted.length}명 (${myRoundScore.toLocaleString()}점${myRecText})`);
         }
         if (state.mode === 'host') {
-          syncHostMetaToCloud('ended', top ? { name: top.name, emoji: top.emoji, score: Math.round(top.roundScore || 0) } : null);
-          broadcastToPlayers({ type: 'END_GAME', winner: top });
+          syncHostMetaToCloud('ended', top ? { name: top.name, emoji: top.emoji, score: Math.round(top.roundScore || 0), detail: top.roundDetail || '' } : null);
+          broadcastToPlayers({ type: 'END_GAME', winner: top ? { name: top.name, emoji: top.emoji, score: Math.round(top.roundScore || 0), detail: top.roundDetail || '' } : null });
         }
         renderRaceBars();
       }
@@ -1741,6 +1769,7 @@
         let lastFoot = null;
         let combo = 0;
         let recentTaps = [];
+        const tapStartTs = performance.now();
         const myEmoji = state.mode === 'sim'
           ? (state.playStyle === 'solo' ? state.simPlayers['sim_me'].emoji : '🦁')
           : myPlayerAvatar;
@@ -1821,7 +1850,8 @@
           const tilt = foot === 'L' ? -7 : 7;
           runner.style.transform = `translateX(${px}px) rotate(${tilt}deg)`;
 
-          reportScore(pts);
+          const elapsedTap = Math.max(1, (nowTs - tapStartTs) / 1000);
+          reportScore(pts, false, `${hits}회 연타 (${(hits / elapsedTap).toFixed(1)}/초)`);
         };
 
         leftBtn.addEventListener('pointerdown', (e) => step('L', e));
@@ -1865,7 +1895,7 @@
           void tree.offsetWidth;
           tree.classList.add('animate-shake');
           cnt.textContent = isGolden ? `🌟 황금사과 획득! (${apples}개)` : `🍎 ${apples}개 수확`;
-          reportScore(isGolden ? 40 : 12);
+          reportScore(isGolden ? 40 : 12, false, `${apples}회 흔들기 (황금 ${Math.floor(apples / 10)}개)`);
         };
 
         const motionHandler = (e) => {
@@ -1928,13 +1958,14 @@
           btn.disabled = true;
           btn.classList.add('opacity-40');
           playTone(pts > 800 ? 880 : 440, 0.2, 'triangle', 0.16);
-          reportScore(pts, true);
+          reportScore(pts, true, `${sec.toFixed(2)}초 (오차 ${diff.toFixed(2)}초)`);
         });
       }
 
       /* --- GAME 4: 순간포착 반응속도 --- */
       else if (gameId === 'reaction') {
         let round = 0, waitingGreen = false, greenStart = 0, totalPts = 0, timeoutId = null;
+        const timesMs = [];
         el.innerHTML = `
           <div class="w-full h-full flex flex-col items-center justify-between py-4 text-center">
             <div class="text-xs text-slate-300 font-bold" id="reactStatus">초록불이 켜지면 즉시 터치! (1 / 3)</div>
@@ -1987,11 +2018,14 @@
           }
           const ms = Math.round(performance.now() - greenStart);
           const pts = Math.max(50, Math.round(400 - ms * 0.6));
+          timesMs.push(ms);
+          const avgMs = Math.round(timesMs.reduce((a, b) => a + b, 0) / timesMs.length);
+          const bestMs = Math.min(...timesMs);
           totalPts += pts;
           round++;
           playTone(880, 0.1, 'triangle', 0.15);
-          log.textContent = `⚡ ${ms}ms (+${pts}점)`;
-          reportScore(totalPts, true);
+          log.textContent = `⚡ ${ms}ms (+${pts}점 · 평균 ${avgMs}ms)`;
+          reportScore(totalPts, true, `평균 ${avgMs}ms (최고 ${bestMs}ms)`);
           waitingGreen = false;
           setTimeout(scheduleNext, 650);
         });
@@ -2001,6 +2035,7 @@
 
       /* --- GAME 5: 두더지 잡기 --- */
       else if (gameId === 'mole') {
+        let caughtCnt = 0, goldCnt = 0;
         const cells = Array(9).fill(null);
         el.innerHTML = `
           <div class="w-full h-full flex flex-col justify-between py-2">
@@ -2034,9 +2069,9 @@
             if (!item) return;
             stateCells[i] = '';
             b.textContent = item === '💣' ? '💥' : '✨';
-            if (item === '🐹') { playTone(560, 0.06); reportScore(10); }
-            else if (item === '👑') { playTone(920, 0.1, 'triangle', 0.15); reportScore(30); }
-            else if (item === '💣') { playTone(150, 0.2, 'sawtooth', 0.15); reportScore(-15); }
+            if (item === '🐹') { caughtCnt++; playTone(560, 0.06); reportScore(10, false, `${caughtCnt}마리 처치 (황금 ${goldCnt})`); }
+            else if (item === '👑') { caughtCnt++; goldCnt++; playTone(920, 0.1, 'triangle', 0.15); reportScore(30, false, `${caughtCnt}마리 처치 (황금 ${goldCnt})`); }
+            else if (item === '💣') { playTone(150, 0.2, 'sawtooth', 0.15); reportScore(-15, false, `${caughtCnt}마리 처치 (황금 ${goldCnt})`); }
           });
         });
       }
@@ -2045,6 +2080,8 @@
       else if (gameId === 'quiz') {
         let qIdx = 0;
         let streak = 0;
+        let correctCnt = 0;
+        let maxStreak = 0;
         const deck = [...quizzes].sort(() => Math.random() - 0.5);
 
         function normalizeAns(s) {
@@ -2106,11 +2143,13 @@
             if (!val) return;
             if (isCorrectAnswer(val, item)) {
               streak++;
+              correctCnt++;
+              if (streak > maxStreak) maxStreak = streak;
               const bonus = streak >= 3 ? 30 : 0;
               const pts = 100 + bonus;
               playTone(880, 0.1, 'triangle', 0.16);
               if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
-              reportScore(pts);
+              reportScore(pts, false, `${correctCnt}문제 정답 (최대 ${maxStreak}연속)`);
               feedback.className = 'text-center text-xs font-extrabold min-h-[20px] text-emerald-400 animate-pop';
               feedback.textContent = bonus ? `⭕ 정답! +${pts}점 (🔥콤보 보너스!)` : `⭕ 정답! +${pts}점`;
               qIdx++;
@@ -2213,7 +2252,8 @@
           state.players[pid] = {
             ...p,
             totalScore: prev ? (prev.totalScore || 0) : 0,
-            roundScore: Number(p.roundScore || 0)
+            roundScore: Number(p.roundScore || 0),
+            roundDetail: p.roundDetail || (prev ? (prev.roundDetail || '') : '')
           };
         }
 
@@ -2292,6 +2332,7 @@
       } else if (msg.type === 'SCORE') {
         if (state.players[msg.playerId]) {
           state.players[msg.playerId].roundScore = Number(msg.score || 0);
+          if (msg.detail) state.players[msg.playerId].roundDetail = String(msg.detail);
           if (state.playStyle === 'team') recalcHostTeamAverages();
           else scheduleRenderRaceBars();
         }
@@ -2304,6 +2345,10 @@
         if (members.length > 0) {
           const sum = members.reduce((s, m) => s + (m.roundScore || 0), 0);
           t.roundScore = Math.round(sum / members.length);
+          const mvp = [...members].sort((a, b) => (b.roundScore || 0) - (a.roundScore || 0))[0];
+          if (mvp && mvp.roundDetail) {
+            t.roundDetail = `MVP ${mvp.name}: ${mvp.roundDetail}`;
+          }
         }
       });
       scheduleRenderRaceBars();
@@ -2432,10 +2477,11 @@
 
       // Batched score sender (throttled to every 400ms for smooth 100-player concurrency!)
       let pendingScore = null;
+      let pendingDetail = '';
       let scoreFlushTimer = null;
 
-      const sendScoreImmediate = async (scoreVal, roundIdVal) => {
-        const msg = { type: 'SCORE', score: scoreVal, roomCode: code, playerId: myPlayerId };
+      const sendScoreImmediate = async (scoreVal, roundIdVal, detailVal = '') => {
+        const msg = { type: 'SCORE', score: scoreVal, detail: detailVal, roomCode: code, playerId: myPlayerId };
         if (bc) bc.postMessage(msg);
         if (playerConn && playerConn.open) playerConn.send(msg);
         if (state.cloudEnabled) {
@@ -2448,22 +2494,25 @@
                 roomCode: code,
                 roundId: roundIdVal || currentPlayerRoundId || 1,
                 playerId: myPlayerId,
-                score: scoreVal
+                score: scoreVal,
+                detail: detailVal
               })
             });
           } catch (_) {}
         }
       };
 
-      const queueScoreSend = (scoreVal) => {
+      const queueScoreSend = (scoreVal, detailVal = '') => {
         pendingScore = scoreVal;
+        if (detailVal) pendingDetail = detailVal;
         if (!scoreFlushTimer) {
           scoreFlushTimer = setTimeout(() => {
             scoreFlushTimer = null;
             if (pendingScore !== null) {
               const s = pendingScore;
+              const d = pendingDetail;
               pendingScore = null;
-              sendScoreImmediate(s, currentPlayerRoundId);
+              sendScoreImmediate(s, currentPlayerRoundId, d);
             }
           }, 380);
         }
@@ -2483,20 +2532,25 @@
         }
         currentPlayerRoundId = roundId || (currentPlayerRoundId + 1);
         myRoundScore = 0;
+        myRoundDetail = '';
+        pendingDetail = '';
         document.getElementById('realPlayerScore').textContent = '0';
-        mountMiniGame('realPhoneContent', gameId, (deltaOrAbs, isAbs = false) => {
+        mountMiniGame('realPhoneContent', gameId, (deltaOrAbs, isAbs = false, detailStr = '') => {
           myRoundScore = isAbs ? Math.max(0, Math.round(deltaOrAbs)) : Math.max(0, myRoundScore + deltaOrAbs);
+          if (detailStr) myRoundDetail = detailStr;
           document.getElementById('realPlayerScore').textContent = myRoundScore;
-          queueScoreSend(myRoundScore);
+          queueScoreSend(myRoundScore, myRoundDetail);
         });
       };
 
       const endGameOnPhone = (winner) => {
         if (scoreFlushTimer) { clearTimeout(scoreFlushTimer); scoreFlushTimer = null; }
-        sendScoreImmediate(myRoundScore, currentPlayerRoundId);
+        sendScoreImmediate(myRoundScore, currentPlayerRoundId, myRoundDetail);
         cleanupMiniGameTimers();
-        const wText = winner ? ` (1위: ${winner.name})` : '';
-        renderPhoneIdle('realPhoneContent', `라운드 종료! 내 점수: ${myRoundScore.toLocaleString()}점${wText}`);
+        const myRec = myRoundDetail ? ` (${myRoundDetail})` : '';
+        const wRec = winner && winner.detail ? ` — ${winner.detail}` : '';
+        const wText = winner ? ` · 1위: ${winner.name}${wRec}` : '';
+        renderPhoneIdle('realPhoneContent', `라운드 종료! 내 점수: ${myRoundScore.toLocaleString()}점${myRec}${wText}`);
       };
 
       const handleHostMsg = (msg) => {
