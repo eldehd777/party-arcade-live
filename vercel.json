@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/madebyeonghyeon",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/madebyeonghyeon/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/partyarcade",
       "destination": "/index.html"
     },
