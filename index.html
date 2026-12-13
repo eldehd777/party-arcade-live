@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>파티 아케이드 LIVE — 팀대항 레크리에이션 플랫폼</title>
+  <title>파티 아케이드 LIVE — 연말파티 100인 레크리에이션 플랫폼</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
     * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
     body { background: #090d16; color: #f8fafc; overflow-x: hidden; }
-    .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.16); }
-    .glow-btn { transition: transform 0.08s ease, box-shadow 0.15s ease; }
+    .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.16); }
+    .glow-btn { transition: transform 0.08s ease, box-shadow 0.15s ease; touch-action: manipulation; }
     .glow-btn:active { transform: scale(0.94); }
     .phone-frame {
       width: 100%; max-width: 390px; min-height: 700px;
@@ -23,11 +23,11 @@
     .bar-fill { transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes popIn { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
     @keyframes shakeAnim { 0%,100% { transform: translate(0,0) rotate(0deg); } 25% { transform: translate(-6px,-3px) rotate(-4deg); } 75% { transform: translate(6px,3px) rotate(4deg); } }
-    @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-60px) scale(1.3); opacity: 0; } }
+    @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-54px) scale(1.25); opacity: 0; } }
     @keyframes podiumRise { 0% { transform: translateY(80px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
     .animate-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     .animate-shake { animation: shakeAnim 0.22s ease; }
-    .animate-float { animation: floatUp 0.6s ease-out forwards; }
+    .animate-float { animation: floatUp 0.55s ease-out forwards; }
     .animate-podium { animation: podiumRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     input, textarea, select { user-select: text; }
   </style>
@@ -49,7 +49,7 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center text-xl shadow-lg shadow-orange-500/20">🎪</div>
         <div>
           <h1 class="font-black text-lg tracking-tight leading-none">파티 아케이드 <span class="text-amber-400">LIVE</span></h1>
-          <p class="text-[11px] text-slate-400 mt-0.5">팀대항 레크리에이션 · 경품 추첨 · 시상식</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">개인전 · 팀대항 · 100인 연말파티 레크리에이션</p>
         </div>
       </div>
 
@@ -75,19 +75,35 @@
     <section id="view-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- Left / Full: Host Big Screen -->
       <div id="hostPanel" class="lg:col-span-8 space-y-4">
-        <!-- Room & Status Bar -->
-        <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
+        <!-- Room & PlayStyle Status Bar -->
+        <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
             <div id="hostModeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">⚡ 분할 시뮬레이션</div>
-            <div id="roomInfoBox" class="hidden flex items-center gap-3">
+
+            <!-- Solo vs Team Toggle -->
+            <div class="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700/80 text-xs">
+              <button onclick="setPlayStyle('solo')" id="styleBtn-solo" class="px-2.5 py-1 rounded-lg font-extrabold bg-emerald-500 text-slate-950 transition">👤 개인전</button>
+              <button onclick="setPlayStyle('team')" id="styleBtn-team" class="px-2.5 py-1 rounded-lg font-bold text-slate-300 hover:text-white transition">👥 팀전</button>
+            </div>
+
+            <!-- Sim Crowd Size Picker (only visible in Solo Sim) -->
+            <div id="simCrowdPicker" class="flex items-center gap-1 bg-slate-900/90 px-2 py-1 rounded-xl border border-slate-800 text-[11px]">
+              <span class="text-slate-400 mr-1">인원:</span>
+              <button onclick="setSimSoloCount(12)" id="simCnt-12" class="sim-cnt-btn px-2 py-0.5 rounded-md font-bold bg-slate-700 text-white">12명</button>
+              <button onclick="setSimSoloCount(60)" id="simCnt-60" class="sim-cnt-btn px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950">60명</button>
+              <button onclick="setSimSoloCount(100)" id="simCnt-100" class="sim-cnt-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300">100명</button>
+            </div>
+
+            <!-- Host Room Code Box -->
+            <div id="roomInfoBox" class="hidden flex flex-wrap items-center gap-2.5">
               <div class="text-xs text-slate-400">방 코드</div>
-              <div id="roomCodeDisplay" class="font-mono text-2xl font-black tracking-widest text-emerald-400 bg-slate-900 px-3 py-1 rounded-xl border border-emerald-500/30">----</div>
-              <button onclick="toggleQrModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">QR 보기</button>
-              <span id="peerStatusBadge" class="text-[11px] px-2 py-1 rounded-md bg-slate-800 text-slate-300">대기 중</span>
+              <div id="roomCodeDisplay" class="font-mono text-2xl font-black tracking-widest text-emerald-400 bg-slate-900 px-3 py-0.5 rounded-xl border border-emerald-500/30">----</div>
+              <button onclick="toggleQrModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">📱 QR 보기</button>
+              <button onclick="openCloudHelpModal()" id="peerStatusBadge" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-400/50 transition">연결 확인 중...</button>
             </div>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 ml-auto">
             <div class="text-right">
               <div class="text-[11px] text-slate-400">현재 종목 / 남은 시간</div>
               <div class="flex items-center gap-2 justify-end">
@@ -101,12 +117,12 @@
 
         <!-- Mini-Game Selector -->
         <div class="glass rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 class="text-sm font-extrabold text-slate-200">🎮 6종 미니게임 선택</h2>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-3">
               <label class="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
                 <input type="checkbox" id="practiceToggle" class="accent-amber-400" />
-                연습 판(누적 점수 미반영)
+                연습 판(누적 미반영)
               </label>
               <button onclick="openQuizEditor()" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-xs font-bold">✏️ 퀴즈 편집</button>
             </div>
@@ -114,33 +130,58 @@
           <div id="gameSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         </div>
 
+        <!-- STADIUM RUNNING RACE GRAPHIC CANVAS (for Tap Sprint Game) -->
+        <div id="tapStadiumWrapper" class="glass rounded-2xl p-3 sm:p-4 space-y-2.5 border-amber-500/25">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🏟️</span>
+              <div>
+                <h2 class="text-sm sm:text-base font-black text-white">100m 연타 달리기 시합 <span class="text-amber-400">STADIUM</span></h2>
+                <p id="stadiumSubLabel" class="text-[11px] text-slate-400">실시간 선두 Top 10 트랙 질주 + 하단 전체 주자 레이더</p>
+              </div>
+            </div>
+            <div id="stadiumLiveStats" class="flex items-center gap-2 text-xs font-mono">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 font-bold">참가자 <span id="stadiumRunnerCount">60</span>명</span>
+            </div>
+          </div>
+          <div class="relative rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950 shadow-2xl">
+            <canvas id="tapRaceCanvas" width="960" height="440" class="w-full h-auto block"></canvas>
+          </div>
+        </div>
+
         <!-- Live Big Screen Stage & Race Bars -->
         <div class="glass rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-black flex items-center gap-2">🏁 실시간 팀 순위 레이스</h2>
-              <p class="text-xs text-slate-400 mt-0.5">팀원 평균 점수로 공정 집계 · 라운드 종료 시 종합 순위 자동 반영</p>
+              <h2 id="leaderboardTitle" class="text-base font-black flex items-center gap-2">🏁 실시간 개인 순위표</h2>
+              <p id="leaderboardSubtitle" class="text-xs text-slate-400 mt-0.5">실시간 Top 12 표시 · 라운드 종료 시 종합 순위 자동 반영</p>
             </div>
-            <div class="flex gap-2 text-xs">
+            <div class="flex items-center gap-2 text-xs">
               <button onclick="setScoreView('round')" id="scoreViewRound" class="px-2.5 py-1 rounded-lg font-bold bg-amber-500 text-slate-950">현재 라운드</button>
               <button onclick="setScoreView('total')" id="scoreViewTotal" class="px-2.5 py-1 rounded-lg font-bold bg-slate-800 text-slate-300">종합 누적</button>
             </div>
           </div>
 
-          <!-- Active Game Live Banner (e.g., Gourd / Quiz Question on Big Screen) -->
-          <div id="bigScreenLiveBanner" class="hidden rounded-xl bg-slate-900/90 border border-slate-700/80 p-4 text-center"></div>
+          <!-- Active Game Live Banner (Round End Winner etc.) -->
+          <div id="bigScreenLiveBanner" class="hidden rounded-xl bg-slate-900/90 border border-amber-500/40 p-4 text-center"></div>
 
-          <!-- Team Race Bars -->
-          <div id="teamRaceList" class="space-y-3"></div>
+          <!-- Race Bars -->
+          <div id="teamRaceList" class="space-y-2.5"></div>
+          <div id="expandLeaderboardBox" class="hidden text-center pt-1">
+            <button onclick="toggleShowAllRanks()" id="expandRanksBtn" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700">전체 순위 펼쳐보기</button>
+          </div>
         </div>
 
         <!-- Host Connected Players (visible in Host mode) -->
-        <div id="hostParticipantsBox" class="hidden glass rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-200">👥 실시간 접속 참가자 (<span id="connectedCount">0</span>명)</h3>
-            <span class="text-xs text-slate-400">같은 브라우저 새 탭 또는 모바일에서 코드 입력으로 참가 가능</span>
+        <div id="hostParticipantsBox" class="hidden glass rounded-2xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-200">👥 실시간 접속 참가자 (<span id="connectedCount" class="text-emerald-400 font-mono">0</span> / 100명+)</h3>
+            <div class="flex items-center gap-2">
+              <button onclick="sendConnectedToRaffle()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-bold">🎁 이 명단으로 경품 추첨</button>
+              <button onclick="clearConnectedPlayers()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-slate-400 hover:text-rose-300 border border-slate-700 text-xs font-semibold">명단 비우기</button>
+            </div>
           </div>
-          <div id="connectedList" class="flex flex-wrap gap-2 text-xs text-slate-400">아직 접속한 참가자가 없습니다.</div>
+          <div id="connectedList" class="flex flex-wrap gap-1.5 text-xs text-slate-400 max-h-40 overflow-y-auto pr-1">아직 접속한 참가자가 없습니다. 위 QR 코드를 스캔하거나 방 코드를 입력해 입장하세요!</div>
         </div>
       </div>
 
@@ -148,7 +189,7 @@
       <div id="simPhoneWrapper" class="lg:col-span-4 flex flex-col items-center">
         <div class="text-xs text-slate-400 mb-2 flex items-center gap-2">
           <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          내 스마트폰 컨트롤러 (🦁 사자팀 대표)
+          <span id="simPhoneCaption">내 스마트폰 컨트롤러 (개인전 참가자)</span>
         </div>
         <div class="phone-frame flex flex-col">
           <!-- Phone Status Bar -->
@@ -160,10 +201,10 @@
           <!-- Player Header inside phone -->
           <div class="px-4 py-2.5 bg-slate-900/70 border-b border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span id="simTeamEmoji" class="text-2xl">🦁</span>
+              <span id="simTeamEmoji" class="text-2xl">🚀</span>
               <div>
-                <div id="simTeamName" class="font-extrabold text-sm leading-tight">사자팀 (나)</div>
-                <div class="text-[11px] text-slate-400">실시간 연동 중</div>
+                <div id="simTeamName" class="font-extrabold text-sm leading-tight">나 (김병현)</div>
+                <div id="simMyRankBadge" class="text-[11px] text-emerald-400 font-bold">대기 중 · 60명 참가</div>
               </div>
             </div>
             <div class="text-right">
@@ -178,34 +219,39 @@
     </section>
 
     <!-- ==================== 2. STANDALONE PLAYER PHONE VIEW ==================== -->
-    <section id="view-player" class="hidden flex flex-col items-center justify-center py-4">
+    <section id="view-player" class="hidden flex flex-col items-center justify-center py-2 sm:py-4">
       <div class="phone-frame flex flex-col">
         <div class="px-5 pt-3 pb-2 flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 bg-slate-950/60">
-          <span class="font-bold text-slate-200">파티 아케이드</span>
-          <span id="playerConnStatus" class="text-amber-400 font-semibold">미연결</span>
+          <span class="font-bold text-slate-200">🎪 파티 아케이드</span>
+          <span id="playerConnStatus" class="text-amber-400 font-semibold">입장 대기</span>
         </div>
 
         <!-- Join Form -->
         <div id="playerJoinScreen" class="flex-1 p-5 flex flex-col justify-center space-y-4">
           <div class="text-center">
-            <div class="text-4xl mb-2">📱</div>
-            <h2 class="text-xl font-black">참가자 입장</h2>
-            <p class="text-xs text-slate-400 mt-1">큰 화면의 4자리 방 코드를 입력하세요</p>
+            <div class="text-4xl mb-1.5">🏃‍♂️</div>
+            <h2 class="text-xl font-black">파티 참가 입장</h2>
+            <p class="text-xs text-slate-400 mt-1">이름을 입력하고 바로 게임에 참여하세요!</p>
           </div>
           <div class="space-y-3">
             <div>
               <label class="text-xs text-slate-400 font-semibold">방 코드 (4자리)</label>
-              <input id="joinCodeInput" maxlength="4" placeholder="예: 4829" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center font-mono text-2xl font-black tracking-widest text-emerald-400 focus:outline-none focus:border-amber-400" />
+              <input id="joinCodeInput" maxlength="4" inputmode="numeric" placeholder="예: 4829" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-center font-mono text-2xl font-black tracking-widest text-emerald-400 focus:outline-none focus:border-amber-400" />
             </div>
             <div>
-              <label class="text-xs text-slate-400 font-semibold">닉네임</label>
-              <input id="joinNameInput" maxlength="10" placeholder="홍길동" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold focus:outline-none focus:border-amber-400" />
+              <label class="text-xs text-slate-400 font-semibold">내 이름 (닉네임)</label>
+              <input id="joinNameInput" maxlength="10" placeholder="이름을 입력하세요 (예: 홍길동)" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-base font-bold text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div>
-              <label class="text-xs text-slate-400 font-semibold">팀 선택</label>
+              <label class="text-xs text-slate-400 font-semibold">내 캐릭터 선택</label>
+              <div id="joinAvatarGrid" class="grid grid-cols-6 gap-1.5 mt-1.5"></div>
+            </div>
+            <!-- Team picker: hidden in solo mode, shown only in team mode -->
+            <div id="joinTeamSection" class="hidden">
+              <label class="text-xs text-slate-400 font-semibold">팀 선택 (팀전 모드)</label>
               <div id="joinTeamGrid" class="grid grid-cols-3 gap-2 mt-1.5"></div>
             </div>
-            <button onclick="joinHostRoom()" class="glow-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-base shadow-lg">입장하기 →</button>
+            <button onclick="joinHostRoom()" class="glow-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/20">🚀 입장하기 →</button>
           </div>
         </div>
 
@@ -213,14 +259,14 @@
         <div id="playerPlayScreen" class="hidden flex-1 flex flex-col">
           <div class="px-4 py-2.5 bg-slate-900/70 border-b border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span id="realPlayerEmoji" class="text-2xl">🦁</span>
+              <span id="realPlayerEmoji" class="text-2xl">🚀</span>
               <div>
                 <div id="realPlayerTitle" class="font-extrabold text-sm">닉네임</div>
-                <div id="realPlayerRoomLabel" class="text-[11px] text-emerald-400">ROOM ----</div>
+                <div id="realPlayerRoomLabel" class="text-[11px] text-emerald-400 font-bold">ROOM ----</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="text-[10px] text-slate-400">내 점수</div>
+              <div id="realPlayerRankLabel" class="text-[10px] text-amber-300 font-bold">참가 완료</div>
               <div id="realPlayerScore" class="font-mono font-black text-lg text-amber-400">0</div>
             </div>
           </div>
@@ -239,12 +285,15 @@
             <span id="raffleCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0명</span>
           </div>
           <textarea id="raffleNamesInput" rows="8" oninput="syncRaffleNames()" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-sm leading-relaxed focus:outline-none focus:border-amber-400" placeholder="한 줄에 한 명씩 이름 또는 번호 입력"></textarea>
-          <div class="flex items-center justify-between text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <label class="flex items-center gap-2 cursor-pointer text-slate-300">
               <input type="checkbox" id="autoExcludeWinner" checked class="accent-amber-400" />
               당첨자 자동 제외
             </label>
-            <button onclick="loadSampleNames()" class="text-sky-400 hover:underline font-semibold">샘플 명단 채우기</button>
+            <div class="flex gap-2.5">
+              <button onclick="importConnectedToRaffle()" class="text-emerald-400 hover:underline font-bold">접속자 불러오기</button>
+              <button onclick="loadSampleNames()" class="text-sky-400 hover:underline font-semibold">샘플 채우기</button>
+            </div>
           </div>
         </div>
 
@@ -296,7 +345,7 @@
       <div class="glass rounded-3xl p-6 sm:p-8 text-center space-y-6 relative overflow-hidden">
         <div>
           <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold border border-amber-500/30 mb-2">GRAND FINALE</div>
-          <h2 class="text-3xl sm:text-4xl font-black">🏆 최종 종합 시상식</h2>
+          <h2 id="podiumHeading" class="text-3xl sm:text-4xl font-black">🏆 최종 개인전 시상식</h2>
           <p class="text-sm text-slate-400 mt-1">버튼을 눌러 3위 → 2위 → 1위 순서대로 공개하세요!</p>
         </div>
 
@@ -312,7 +361,7 @@
           <!-- 2nd Place -->
           <div id="podium-2" class="opacity-0 flex flex-col items-center">
             <div class="text-5xl mb-1" id="pod2-emoji">🐯</div>
-            <div class="font-black text-base sm:text-lg" id="pod2-name">-</div>
+            <div class="font-black text-base sm:text-lg truncate max-w-full" id="pod2-name">-</div>
             <div class="font-mono text-xs text-slate-300 mb-3" id="pod2-score">0점</div>
             <div class="w-full h-36 rounded-t-2xl bg-gradient-to-b from-slate-300 to-slate-500 text-slate-950 flex flex-col items-center justify-center shadow-xl">
               <span class="text-3xl font-black">2</span>
@@ -324,7 +373,7 @@
           <div id="podium-1" class="opacity-0 flex flex-col items-center">
             <div class="text-3xl mb-1 animate-bounce">👑</div>
             <div class="text-6xl mb-1" id="pod1-emoji">🦁</div>
-            <div class="font-black text-lg sm:text-2xl text-amber-300" id="pod1-name">-</div>
+            <div class="font-black text-lg sm:text-2xl text-amber-300 truncate max-w-full" id="pod1-name">-</div>
             <div class="font-mono text-sm font-bold text-amber-200 mb-3" id="pod1-score">0점</div>
             <div class="w-full h-48 rounded-t-2xl bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-600 text-slate-950 flex flex-col items-center justify-center shadow-2xl shadow-amber-500/30">
               <span class="text-5xl font-black">1</span>
@@ -335,7 +384,7 @@
           <!-- 3rd Place -->
           <div id="podium-3" class="opacity-0 flex flex-col items-center">
             <div class="text-5xl mb-1" id="pod3-emoji">🐧</div>
-            <div class="font-black text-base sm:text-lg" id="pod3-name">-</div>
+            <div class="font-black text-base sm:text-lg truncate max-w-full" id="pod3-name">-</div>
             <div class="font-mono text-xs text-slate-300 mb-3" id="pod3-score">0점</div>
             <div class="w-full h-28 rounded-t-2xl bg-gradient-to-b from-amber-600 to-amber-800 text-amber-100 flex flex-col items-center justify-center shadow-xl">
               <span class="text-3xl font-black">3</span>
@@ -346,8 +395,8 @@
 
         <!-- Full Standings Table -->
         <div class="pt-4 border-t border-slate-800 text-left">
-          <h3 class="text-xs font-bold text-slate-400 uppercase mb-3">전체 팀 최종 순위표</h3>
-          <div id="podiumFullList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <h3 id="podiumListTitle" class="text-xs font-bold text-slate-400 uppercase mb-3">전체 최종 순위표</h3>
+          <div id="podiumFullList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -359,14 +408,26 @@
     <div class="glass rounded-3xl p-6 max-w-sm w-full text-center space-y-4">
       <h3 class="text-xl font-black">📱 참가자 QR 접속</h3>
       <div class="bg-white p-4 rounded-2xl inline-block">
-        <img id="qrImage" src="" alt="QR Code" class="w-48 h-48 mx-auto" />
+        <img id="qrImage" src="" alt="QR Code" class="w-52 h-52 mx-auto" />
       </div>
       <div>
-        <div class="text-xs text-slate-400">4자리 방 코드</div>
+        <div class="text-xs text-slate-400">4자리 방 코드 · <span id="qrModeText" class="text-amber-300 font-bold">개인전 (이름 입장)</span></div>
         <div id="qrModalCode" class="font-mono text-4xl font-black text-emerald-400 tracking-widest mt-1">----</div>
       </div>
-      <p class="text-xs text-slate-400">로컬 파일로 연 경우, 같은 브라우저의 새 탭에서 <strong class="text-slate-200">참가자 폰 접속</strong> 탭으로 코드 입력 테스트가 가능합니다. 실제 외부 폰 접속은 웹 배포(Vercel/Netlify 등) 후 QR을 스캔하세요.</p>
+      <p class="text-xs text-slate-400 leading-relaxed">스마트폰 카메라로 QR을 스캔하면 바로 이름 입력 화면으로 열립니다. (최대 100~150명 동시 참가 지원)</p>
       <button onclick="toggleQrModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">닫기</button>
+    </div>
+  </div>
+
+  <!-- 100-Player Cloud Server Help Modal -->
+  <div id="cloudHelpModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-6 max-w-md w-full space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black">🚀 100명 동시 접속 서버 상태</h3>
+        <button onclick="closeCloudHelpModal()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <div id="cloudStatusDetail" class="text-xs text-slate-300 leading-relaxed space-y-2"></div>
+      <button onclick="closeCloudHelpModal()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">확인</button>
     </div>
   </div>
 
@@ -378,8 +439,8 @@
         <button onclick="closeQuizEditor()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
-        <input id="newQuizQ" placeholder="문제 (예: [초성] ㄱㅍㅈㅇ - 골프 모임 이름은?)" class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <input id="newQuizA" placeholder="정답 (예: 골프지옥)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="newQuizQ" placeholder="문제 (예: [초성] ㅇㅁㅍㅌ - 12월의 하이라이트!)" class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="newQuizA" placeholder="정답 (예: 연말파티)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
         <input id="newQuizW1" placeholder="오답 1" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
         <input id="newQuizW2" placeholder="오답 2" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
         <input id="newQuizW3" placeholder="오답 3" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
@@ -395,7 +456,7 @@
 
   <script>
     /* =========================================================================
-       1. AUDIO ENGINE (Web Audio API - Zero External Assets Needed)
+       1. AUDIO ENGINE (Web Audio API)
     ========================================================================= */
     let soundEnabled = true;
     let audioCtx = null;
@@ -463,11 +524,7 @@
       cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
       confettiParticles = confettiParticles.filter(p => p.life > 0);
       for (const p of confettiParticles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.35;
-        p.rot += p.vrot;
-        p.life -= 0.012;
+        p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vrot; p.life -= 0.012;
         cCtx.save();
         cCtx.globalAlpha = Math.max(0, p.life);
         cCtx.translate(p.x, p.y);
@@ -481,8 +538,14 @@
     tickConfetti();
 
     /* =========================================================================
-       3. CORE DATA & GAME CATALOG
+       3. CORE DATA, AVATARS, 100-PLAYER SIM GENERATOR & GAME CATALOG
     ========================================================================= */
+    const AVATARS = ['🚀', '🦁', '🐯', '🐼', '🦊', '🐰', '🐻', '🐸', '🐙', '🦄', '🦖', '🔥'];
+    const RUNNER_COLORS = [
+      '#f59e0b', '#38bdf8', '#34d399', '#fb7185', '#a78bfa', '#fb923c',
+      '#2dd4bf', '#60a5fa', '#f472b6', '#a3e635', '#facc15', '#818cf8'
+    ];
+
     const TEAMS_TEMPLATE = [
       { id: 'lion', name: '사자팀', emoji: '🦁', color: '#f59e0b' },
       { id: 'tiger', name: '호랑이팀', emoji: '🐯', color: '#f97316' },
@@ -493,7 +556,7 @@
     ];
 
     const GAMES = [
-      { id: 'tap', name: '연타 폭격', icon: '💥', desc: '15초 동안 미친 듯이 두드려 박 터뜨리기', duration: 15 },
+      { id: 'tap', name: '연타 달리기 시합', icon: '🏃‍♂️', desc: '15초 동안 두 손가락으로 번갈아 연타해 100m 결승선 돌파!', duration: 15 },
       { id: 'shake', name: '흔들흔들 골든애플', icon: '🍎', desc: '폰 흔들기(PC: 마우스 흔들기/클릭)로 사과 수확', duration: 15 },
       { id: 'ten', name: '10초를 멈춰라', icon: '⏱️', desc: '3초 뒤 가려지는 타이머! 딱 10.00초에 스톱', duration: 16 },
       { id: 'reaction', name: '순간포착 반응속도', icon: '⚡', desc: '초록불이 켜지는 순간 빛의 속도로 터치 (3회)', duration: 20 },
@@ -512,45 +575,159 @@
       { q: '[상식] 올림픽 오륜기 색깔에 포함되지 않는 색은?', a: '보라', opts: ['파랑', '검정', '초록', '보라'] }
     ];
 
+    const LAST_NAMES = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','류','홍'];
+    const FIRST_NAMES = ['민준','서연','도윤','하은','지호','지우','준서','서윤','시우','하윤','예준','수아','유준','지민','주원','채원','현우','다은','건우','소율','우진','예은','선우','유진','연우','수빈','정우','지아','승현','민서'];
+
+    function generateSimSoloPlayers(count) {
+      const players = {};
+      players['sim_me'] = {
+        id: 'sim_me', name: '나 (병현)', emoji: '🚀', color: '#fbbf24',
+        teamId: 'lion', roundScore: 0, totalScore: 0, isMe: true
+      };
+      const used = new Set(['나 (병현)']);
+      for (let i = 1; i < count; i++) {
+        let nm = LAST_NAMES[i % LAST_NAMES.length] + FIRST_NAMES[(i * 7 + Math.floor(i / 5)) % FIRST_NAMES.length];
+        if (used.has(nm)) nm += String((i % 9) + 1);
+        used.add(nm);
+        players['bot_' + i] = {
+          id: 'bot_' + i,
+          name: nm,
+          emoji: AVATARS[i % AVATARS.length],
+          color: RUNNER_COLORS[i % RUNNER_COLORS.length],
+          teamId: TEAMS_TEMPLATE[i % TEAMS_TEMPLATE.length].id,
+          roundScore: 0,
+          totalScore: 0,
+          skill: 0.55 + Math.random() * 0.75
+        };
+      }
+      return players;
+    }
+
     let quizzes = JSON.parse(localStorage.getItem('party_arcade_quizzes') || 'null') || [...DEFAULT_QUIZZES];
 
     let state = {
-      mode: 'sim', // sim | host | player | raffle | podium
+      mode: 'sim',           // sim | host | player | raffle | podium
+      playStyle: 'solo',     // solo (default!) | team
+      simSoloCount: 60,      // 12 | 60 | 100
       selectedGameId: 'tap',
       isPlaying: false,
-      scoreView: 'round', // round | total
+      scoreView: 'round',    // round | total
+      showAllRanks: false,
       timeLeft: 0,
+      roundId: 1,
       teams: TEAMS_TEMPLATE.map(t => ({ ...t, roundScore: 0, totalScore: 0 })),
+      simPlayers: generateSimSoloPlayers(60),
       roomCode: String(Math.floor(1000 + Math.random() * 9000)),
-      players: {}, // { playerId: { name, teamId, roundScore } }
-      activeQuizIndex: 0
+      players: {},           // Host live connected players: { id: { id, name, emoji, color, teamId, roundScore, totalScore } }
+      cloudEnabled: false
     };
 
     let gameTimerInterval = null;
     let aiInterval = null;
+    let hostPollInterval = null;
+    let playerPollInterval = null;
+    let renderThrottleTimer = null;
     let bc = null;
     let peer = null;
     let hostConnections = [];
     let playerConn = null;
-    let myPlayerId = 'p_' + Math.random().toString(36).slice(2, 8);
+    let myPlayerId = localStorage.getItem('pa_player_id') || ('p_' + Math.random().toString(36).slice(2, 9));
+    localStorage.setItem('pa_player_id', myPlayerId);
     let myPlayerTeam = 'lion';
-    let myPlayerName = '나';
+    let myPlayerAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    let myPlayerColor = RUNNER_COLORS[Math.floor(Math.random() * RUNNER_COLORS.length)];
+    let myPlayerName = '';
     let myRoundScore = 0;
+    let currentPlayerRoundId = 0;
+    let lastPlayerGameState = 'idle';
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
 
     /* =========================================================================
-       4. MODE SWITCHING & RENDERING
+       4. UNIFIED COMPETITORS HELPER (SOLO vs TEAM, SIM vs HOST)
+    ========================================================================= */
+    function getActiveCompetitors() {
+      if (state.playStyle === 'team') {
+        return state.teams;
+      }
+      // Solo mode
+      const map = state.mode === 'sim' ? state.simPlayers : state.players;
+      return Object.values(map);
+    }
+
+    function setPlayStyle(style) {
+      if (state.isPlaying) { alert('게임 진행 중에는 모드를 바꿀 수 없습니다.'); return; }
+      state.playStyle = style;
+      document.getElementById('styleBtn-solo').className = style === 'solo'
+        ? 'px-2.5 py-1 rounded-lg font-extrabold bg-emerald-500 text-slate-950 transition'
+        : 'px-2.5 py-1 rounded-lg font-bold text-slate-300 hover:text-white transition';
+      document.getElementById('styleBtn-team').className = style === 'team'
+        ? 'px-2.5 py-1 rounded-lg font-extrabold bg-amber-500 text-slate-950 transition'
+        : 'px-2.5 py-1 rounded-lg font-bold text-slate-300 hover:text-white transition';
+
+      document.getElementById('simCrowdPicker').classList.toggle('hidden', !(state.mode === 'sim' && style === 'solo'));
+      updateSimPhoneHeader();
+      updateQrUrl();
+      if (state.mode === 'host') syncHostMetaToCloud('idle');
+      renderRaceBars();
+      renderPodiumData();
+      playTone(580, 0.05);
+    }
+
+    function setSimSoloCount(n) {
+      if (state.isPlaying) return;
+      state.simSoloCount = n;
+      state.simPlayers = generateSimSoloPlayers(n);
+      [12, 60, 100].forEach(c => {
+        const b = document.getElementById('simCnt-' + c);
+        if (b) b.className = c === n
+          ? 'sim-cnt-btn px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950'
+          : 'sim-cnt-btn px-2 py-0.5 rounded-md font-bold bg-slate-800 text-slate-300';
+      });
+      runnerAnimState.clear();
+      updateSimPhoneHeader();
+      renderRaceBars();
+      playTone(640, 0.05);
+    }
+
+    function updateSimPhoneHeader() {
+      if (state.playStyle === 'solo') {
+        const me = state.simPlayers['sim_me'];
+        document.getElementById('simPhoneCaption').textContent = `내 스마트폰 컨트롤러 (개인전 · ${state.simSoloCount}명 대결)`;
+        document.getElementById('simTeamEmoji').textContent = me.emoji;
+        document.getElementById('simTeamName').textContent = me.name;
+        const sorted = [...Object.values(state.simPlayers)].sort((a, b) => b.roundScore - a.roundScore);
+        const myRank = sorted.findIndex(p => p.id === 'sim_me') + 1;
+        document.getElementById('simMyRankBadge').textContent = state.isPlaying
+          ? `🏆 현재 ${myRank}위 / ${sorted.length}명`
+          : `대기 중 · ${sorted.length}명 참가`;
+      } else {
+        document.getElementById('simPhoneCaption').textContent = '내 스마트폰 컨트롤러 (🦁 사자팀 대표)';
+        document.getElementById('simTeamEmoji').textContent = '🦁';
+        document.getElementById('simTeamName').textContent = '사자팀 (나)';
+        document.getElementById('simMyRankBadge').textContent = '실시간 팀 대항전';
+      }
+    }
+
+    /* =========================================================================
+       5. MODE SWITCHING & RENDERING
     ========================================================================= */
     function switchMode(mode) {
       state.mode = mode;
       stopGameLoop(false);
+      if (hostPollInterval) { clearInterval(hostPollInterval); hostPollInterval = null; }
 
       document.querySelectorAll('.mode-tab').forEach(btn => {
         btn.classList.remove('bg-amber-500', 'text-slate-950');
         btn.classList.add('text-slate-300', 'hover:bg-slate-800');
       });
       const activeBtn = document.getElementById('tab-' + mode);
-      activeBtn.classList.add('bg-amber-500', 'text-slate-950');
-      activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+      if (activeBtn) {
+        activeBtn.classList.add('bg-amber-500', 'text-slate-950');
+        activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+      }
 
       document.getElementById('view-stage').classList.toggle('hidden', !(mode === 'sim' || mode === 'host'));
       document.getElementById('view-player').classList.toggle('hidden', mode !== 'player');
@@ -568,17 +745,24 @@
         simPhoneWrapper.classList.remove('hidden');
         roomInfoBox.classList.add('hidden');
         hostParticipantsBox.classList.add('hidden');
-        hostModeBadge.textContent = '⚡ 분할 시뮬레이션 (vs AI 5팀)';
+        hostModeBadge.textContent = '⚡ 시뮬레이션 체험';
+        document.getElementById('simCrowdPicker').classList.toggle('hidden', state.playStyle !== 'solo');
+        updateSimPhoneHeader();
         renderPhoneIdle('simPhoneContent');
       } else if (mode === 'host') {
         hostPanel.className = 'lg:col-span-12 space-y-4';
         simPhoneWrapper.classList.add('hidden');
         roomInfoBox.classList.remove('hidden');
         hostParticipantsBox.classList.remove('hidden');
+        document.getElementById('simCrowdPicker').classList.add('hidden');
         hostModeBadge.textContent = '🖥️ 호스트 큰 화면 LIVE';
         initHostNetwork();
       } else if (mode === 'player') {
+        renderJoinAvatarGrid();
         renderJoinTeamGrid();
+        const urlParams = new URLSearchParams(window.location.search);
+        const isTeamParam = urlParams.get('style') === 'team';
+        document.getElementById('joinTeamSection').classList.toggle('hidden', !isTeamParam);
       } else if (mode === 'raffle') {
         syncRaffleNames();
         drawDuckScene();
@@ -587,7 +771,13 @@
         renderPodiumData();
       }
 
+      updateStadiumVisibility();
       renderRaceBars();
+    }
+
+    function updateStadiumVisibility() {
+      const wrap = document.getElementById('tapStadiumWrapper');
+      if (wrap) wrap.classList.toggle('hidden', state.selectedGameId !== 'tap');
     }
 
     function renderGameSelector() {
@@ -610,6 +800,7 @@
       if (!state.isPlaying) {
         document.getElementById('gameTimerDisplay').textContent = curr.duration.toFixed(1) + 's';
       }
+      updateStadiumVisibility();
     }
 
     function selectGame(gameId) {
@@ -618,6 +809,7 @@
       playTone(540, 0.05);
       renderGameSelector();
       if (state.mode === 'sim') renderPhoneIdle('simPhoneContent');
+      if (state.mode === 'host') syncHostMetaToCloud('idle');
     }
 
     function setScoreView(v) {
@@ -627,47 +819,424 @@
       renderRaceBars();
     }
 
+    function toggleShowAllRanks() {
+      state.showAllRanks = !state.showAllRanks;
+      renderRaceBars();
+    }
+
+    function scheduleRenderRaceBars() {
+      if (renderThrottleTimer) return;
+      renderThrottleTimer = setTimeout(() => {
+        renderThrottleTimer = null;
+        renderRaceBars();
+      }, 180);
+    }
+
     function renderRaceBars() {
       const container = document.getElementById('teamRaceList');
+      const expandBox = document.getElementById('expandLeaderboardBox');
+      const expandBtn = document.getElementById('expandRanksBtn');
+      const titleEl = document.getElementById('leaderboardTitle');
+      const subEl = document.getElementById('leaderboardSubtitle');
       const key = state.scoreView === 'round' ? 'roundScore' : 'totalScore';
-      const sorted = [...state.teams].sort((a, b) => b[key] - a[key]);
-      const maxVal = Math.max(100, ...sorted.map(t => t[key]));
 
-      container.innerHTML = sorted.map((t, idx) => {
-        const pct = Math.min(100, Math.max(4, (t[key] / maxVal) * 100));
+      const list = getActiveCompetitors();
+      const sorted = [...list].sort((a, b) => (b[key] || 0) - (a[key] || 0));
+
+      if (state.playStyle === 'solo') {
+        titleEl.textContent = `🏁 실시간 개인 순위표 (${sorted.length}명)`;
+        subEl.textContent = sorted.length > 12
+          ? '상위 12명 집중 표시 · 라운드 종료 시 개인 종합 점수 자동 누적'
+          : '개인 이름별 실시간 점수 집계 · 라운드 종료 시 종합 점수 반영';
+      } else {
+        titleEl.textContent = '🏁 실시간 팀 순위 레이스';
+        subEl.textContent = '팀원 평균 점수로 공정 집계 · 라운드 종료 시 종합 순위 자동 반영';
+      }
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">아직 입장한 참가자가 없습니다. 상단 <strong class="text-emerald-400">QR 보기</strong>로 참가자를 초대해 보세요!</div>`;
+        expandBox.classList.add('hidden');
+        return;
+      }
+
+      const maxVal = Math.max(100, ...sorted.map(t => t[key] || 0));
+      const limit = (state.playStyle === 'solo' && !state.showAllRanks) ? 12 : sorted.length;
+      const visible = sorted.slice(0, limit);
+
+      container.innerHTML = visible.map((t, idx) => {
+        const val = t[key] || 0;
+        const pct = Math.min(100, Math.max(4, (val / maxVal) * 100));
         const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
-        const isMe = state.mode === 'sim' && t.id === 'lion';
+        const isMe = state.mode === 'sim' && ((state.playStyle === 'team' && t.id === 'lion') || (state.playStyle === 'solo' && t.id === 'sim_me'));
+        const barColor = t.color || '#f59e0b';
         return `
-          <div class="flex items-center gap-3">
-            <div class="w-8 text-center font-black text-sm ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">${rankBadge}</div>
-            <div class="w-24 sm:w-28 flex items-center gap-1.5 shrink-0">
-              <span class="text-xl">${t.emoji}</span>
-              <span class="font-bold text-xs sm:text-sm truncate ${isMe ? 'text-amber-300' : 'text-slate-200'}">${t.name}${isMe ? '★' : ''}</span>
+          <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="w-9 text-center font-black text-xs sm:text-sm ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">${rankBadge}</div>
+            <div class="w-24 sm:w-32 flex items-center gap-1.5 shrink-0">
+              <span class="text-lg sm:text-xl">${t.emoji || '🏃'}</span>
+              <span class="font-bold text-xs sm:text-sm truncate ${isMe ? 'text-amber-300' : 'text-slate-200'}">${escapeHtml(t.name)}${isMe ? '★' : ''}</span>
             </div>
-            <div class="flex-1 h-8 bg-slate-900 rounded-xl overflow-hidden border border-slate-800 relative">
-              <div class="bar-fill h-full rounded-xl flex items-center justify-end pr-2.5" style="width:${pct}%; background: linear-gradient(90deg, ${t.color}99, ${t.color});">
-                <span class="text-xs font-black text-slate-950 drop-shadow-sm">${t.emoji}</span>
+            <div class="flex-1 h-7 sm:h-8 bg-slate-900 rounded-xl overflow-hidden border ${isMe ? 'border-amber-400/60' : 'border-slate-800'} relative">
+              <div class="bar-fill h-full rounded-xl flex items-center justify-end pr-2" style="width:${pct}%; background: linear-gradient(90deg, ${barColor}99, ${barColor});">
+                <span class="text-xs font-black text-slate-950 drop-shadow-sm">${t.emoji || '🏃'}</span>
               </div>
             </div>
-            <div class="w-16 text-right font-mono font-black text-sm ${idx === 0 ? 'text-amber-400' : 'text-slate-200'}">${Math.round(t[key]).toLocaleString()}</div>
+            <div class="w-16 text-right font-mono font-black text-xs sm:text-sm ${idx === 0 ? 'text-amber-400' : 'text-slate-200'}">${Math.round(val).toLocaleString()}</div>
           </div>
         `;
       }).join('');
+
+      if (state.playStyle === 'solo' && sorted.length > 12) {
+        expandBox.classList.remove('hidden');
+        expandBtn.textContent = state.showAllRanks ? '상위 12명만 보기 ▲' : `전체 ${sorted.length}명 순위 펼쳐보기 ▼`;
+      } else {
+        expandBox.classList.add('hidden');
+      }
+
+      if (state.mode === 'sim' && state.playStyle === 'solo') {
+        updateSimPhoneHeader();
+      }
     }
 
     function resetAllScores() {
       stopGameLoop(false);
       state.teams.forEach(t => { t.roundScore = 0; t.totalScore = 0; });
-      Object.values(state.players).forEach(p => p.roundScore = 0);
+      Object.values(state.simPlayers).forEach(p => { p.roundScore = 0; p.totalScore = 0; });
+      Object.values(state.players).forEach(p => { p.roundScore = 0; p.totalScore = 0; });
+      runnerAnimState.clear();
       myRoundScore = 0;
       document.getElementById('simMyScore').textContent = '0';
+      document.getElementById('bigScreenLiveBanner').classList.add('hidden');
       renderRaceBars();
       renderPodiumData();
       playTone(300, 0.1);
     }
 
     /* =========================================================================
-       5. GAME LIFECYCLE (COUNTDOWN -> PLAY -> FINISH)
+       6. 60FPS HTML5 CANVAS OLYMPIC STADIUM RUNNING RACE ENGINE (TAP GAME)
+    ========================================================================= */
+    const runnerAnimState = new Map(); // id -> { x, laneY, phase, speed, lastScore, dust: [] }
+    let photoFinishFlash = 0;
+
+    function drawStadiumRaceFrame(now) {
+      requestAnimationFrame(drawStadiumRaceFrame);
+      if (state.selectedGameId !== 'tap') return;
+      if (!(state.mode === 'sim' || state.mode === 'host')) return;
+
+      const canvas = document.getElementById('tapRaceCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      const competitors = getActiveCompetitors();
+      const runnerCountEl = document.getElementById('stadiumRunnerCount');
+      if (runnerCountEl) runnerCountEl.textContent = competitors.length;
+
+      const sorted = [...competitors].sort((a, b) => (b.roundScore || 0) - (a.roundScore || 0));
+      const topScore = sorted.length ? (sorted[0].roundScore || 0) : 0;
+      // Dynamic finish line goal: grows smoothly as players sprint, minimum 900 pts = 100m
+      const finishGoal = Math.max(900, Math.ceil(topScore / 150) * 150 + 120);
+
+      // 1. Stadium Night Sky & Crowd Grandstand Header
+      const headerH = 54;
+      const radarH = sorted.length > 10 ? 44 : 10;
+      const trackTop = headerH;
+      const trackH = H - headerH - radarH;
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, headerH);
+      skyGrad.addColorStop(0, '#070b14');
+      skyGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, headerH);
+
+      // Stadium spotlight beams
+      for (let i = 0; i < 4; i++) {
+        const sx = 120 + i * 240;
+        const beam = ctx.createRadialGradient(sx, 6, 2, sx, 40, 110);
+        beam.addColorStop(0, 'rgba(253, 224, 71, 0.35)');
+        beam.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = beam;
+        ctx.fillRect(sx - 110, 0, 220, headerH);
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(sx, 8, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Cheering crowd dots
+      const tSec = now * 0.004;
+      for (let i = 0; i < 64; i++) {
+        const cx = 14 + i * 15;
+        const bounce = state.isPlaying ? Math.sin(tSec * 2.5 + i * 1.3) * 2.2 : 0;
+        ctx.fillStyle = RUNNER_COLORS[i % RUNNER_COLORS.length] + '99';
+        ctx.beginPath();
+        ctx.arc(cx, 38 + bounce, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Center LED Stadium Scoreboard
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 205, 8, 410, 34, 10);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 14px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      const leadText = sorted.length && topScore > 0
+        ? `🥇 선두 ${sorted[0].name} (${Math.round(topScore)}점)`
+        : (state.isPlaying ? '🔥 전력 질주 시작!!' : '출발선 대기 중 — 게임 시작을 누르세요!');
+      ctx.fillText(`100m SPRINT  |  ${leadText}`, W / 2, 30);
+
+      // 2. Olympic Athletics Track Surface
+      const startX = 76;
+      const finishX = W - 82;
+      const raceWidth = finishX - startX;
+      const maxLanes = Math.min(10, Math.max(6, sorted.length));
+      const laneH = trackH / maxLanes;
+
+      for (let i = 0; i < maxLanes; i++) {
+        const ly = trackTop + i * laneH;
+        ctx.fillStyle = i % 2 === 0 ? '#9f2a2a' : '#882121';
+        ctx.fillRect(0, ly, W, laneH);
+        // Lane white divider
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, ly);
+        ctx.lineTo(W, ly);
+        ctx.stroke();
+
+        // Lane number on far left
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.font = '800 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(i + 1), 22, ly + laneH / 2 + 4);
+      }
+
+      // Distance markers (25m, 50m, 75m)
+      [0.25, 0.5, 0.75].forEach((ratio, idx) => {
+        const mx = startX + raceWidth * ratio;
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(mx, trackTop); ctx.lineTo(mx, trackTop + trackH); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${(idx + 1) * 25}m`, mx, trackTop + 14);
+      });
+
+      // Start Line
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(startX - 2, trackTop, 4, trackH);
+
+      // Checkered Finish Line
+      const sq = 10;
+      for (let y = trackTop; y < trackTop + trackH; y += sq) {
+        for (let col = 0; col < 2; col++) {
+          const even = ((Math.floor((y - trackTop) / sq) + col) % 2) === 0;
+          ctx.fillStyle = even ? '#ffffff' : '#0f172a';
+          ctx.fillRect(finishX + col * sq, y, sq, Math.min(sq, trackTop + trackH - y));
+        }
+      }
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 11px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FINISH', finishX + 10, trackTop + 13);
+
+      // 3. Top Runners on Main Lanes (Top 10 smoothly overtaking)
+      const topRunners = sorted.slice(0, maxLanes);
+      topRunners.forEach((r, rankIdx) => {
+        const score = r.roundScore || 0;
+        const progress = state.isPlaying || score > 0 ? Math.min(0.99, score / finishGoal) : 0;
+        const targetX = startX + progress * (raceWidth - 18);
+        const targetY = trackTop + rankIdx * laneH + laneH / 2;
+
+        let anim = runnerAnimState.get(r.id);
+        if (!anim) {
+          anim = { x: startX, y: targetY, phase: Math.random() * 6, speed: 0, lastScore: score, dust: [] };
+          runnerAnimState.set(r.id, anim);
+        }
+
+        const scoreDelta = Math.max(0, score - anim.lastScore);
+        anim.lastScore = score;
+        const dx = targetX - anim.x;
+        anim.x += dx * 0.14;
+        anim.y += (targetY - anim.y) * 0.12;
+        anim.speed = anim.speed * 0.86 + (Math.abs(dx) * 0.18 + scoreDelta * 0.08);
+        if (state.isPlaying && (anim.speed > 0.25 || score > 0)) {
+          anim.phase += 0.22 + Math.min(0.55, anim.speed * 0.07);
+        }
+
+        // Spawn dust / turbo particles when moving fast
+        if (state.isPlaying && anim.speed > 1.2 && Math.random() < 0.45) {
+          anim.dust.push({
+            x: anim.x - 14,
+            y: anim.y + 10 + (Math.random() - 0.5) * 6,
+            vx: -1.4 - Math.random() * 1.8,
+            vy: (Math.random() - 0.5) * 0.8,
+            r: 2.5 + Math.random() * 3,
+            life: 1,
+            hot: anim.speed > 3.2
+          });
+        }
+
+        // Draw dust/flame trail
+        anim.dust = anim.dust.filter(d => d.life > 0);
+        for (const d of anim.dust) {
+          d.x += d.vx; d.y += d.vy; d.life -= 0.06;
+          ctx.fillStyle = d.hot
+            ? `rgba(251, 146, 60, ${d.life * 0.85})`
+            : `rgba(255, 255, 255, ${d.life * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r * d.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const rx = anim.x;
+        const ry = anim.y;
+        const stride = Math.sin(anim.phase);
+        const bob = state.isPlaying ? Math.abs(Math.cos(anim.phase)) * -3.5 : 0;
+        const color = r.color || '#f59e0b';
+        const isMe = state.mode === 'sim' && ((state.playStyle === 'solo' && r.id === 'sim_me') || (state.playStyle === 'team' && r.id === 'lion'));
+
+        // Speed lines behind fast runners
+        if (state.isPlaying && anim.speed > 2.2) {
+          ctx.strokeStyle = rankIdx === 0 ? 'rgba(251, 191, 36, 0.75)' : 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 2;
+          for (let s = 0; s < 3; s++) {
+            ctx.beginPath();
+            ctx.moveTo(rx - 18 - s * 7, ry - 5 + s * 5);
+            ctx.lineTo(rx - 32 - s * 10, ry - 5 + s * 5);
+            ctx.stroke();
+          }
+        }
+
+        // Shadow on track
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(rx, ry + 13, 12, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Animated legs (sprinting!)
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        // Back leg
+        ctx.beginPath();
+        ctx.moveTo(rx - 2, ry + 3 + bob);
+        ctx.lineTo(rx - 2 - stride * 10, ry + 12 + bob * 0.3);
+        ctx.stroke();
+        // Front leg
+        ctx.beginPath();
+        ctx.moveTo(rx + 2, ry + 3 + bob);
+        ctx.lineTo(rx + 2 + stride * 10, ry + 12 + bob * 0.3);
+        ctx.stroke();
+
+        // Jersey Torso (leaning forward)
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(rx - 6, ry - 7 + bob, 12, 12, 4);
+        ctx.fill();
+
+        // Animated arms
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry - 4 + bob);
+        ctx.lineTo(rx + stride * 9, ry + 1 + bob);
+        ctx.stroke();
+
+        // Head circle + Avatar Emoji
+        const headR = Math.min(13, laneH * 0.34);
+        ctx.fillStyle = isMe ? '#fbbf24' : '#0f172a';
+        ctx.beginPath();
+        ctx.arc(rx + 2, ry - 11 + bob, headR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isMe ? '#ffffff' : color;
+        ctx.lineWidth = isMe ? 2.5 : 2;
+        ctx.stroke();
+
+        ctx.font = `${Math.round(headR * 1.25)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(r.emoji || '🏃', rx + 2, ry - 10 + bob);
+        ctx.textBaseline = 'alphabetic';
+
+        // Crown on 1st place
+        if (rankIdx === 0 && score > 0) {
+          ctx.font = '14px sans-serif';
+          ctx.fillText('👑', rx + 2, ry - 24 + bob);
+        }
+
+        // Name pill tag (placed neatly to the left of runner or right if near start)
+        const tagText = `${rankIdx + 1}. ${r.name.slice(0, 6)}${isMe ? '★' : ''}`;
+        ctx.font = 'bold 11px Pretendard, sans-serif';
+        const tw = ctx.measureText(tagText).width + 14;
+        const placeLeft = rx > startX + tw + 24;
+        const tx = placeLeft ? rx - tw - 16 : rx + 20;
+        const ty = ry - 9;
+
+        ctx.fillStyle = isMe ? 'rgba(251, 191, 36, 0.95)' : 'rgba(15, 23, 42, 0.84)';
+        ctx.beginPath();
+        ctx.roundRect(tx, ty, tw, 18, 6);
+        ctx.fill();
+        ctx.fillStyle = isMe ? '#0f172a' : '#f8fafc';
+        ctx.textAlign = 'left';
+        ctx.fillText(tagText, tx + 7, ty + 13);
+      });
+
+      // 4. Bottom 100-Player Pack Radar Strip (when > 10 participants)
+      if (sorted.length > 10) {
+        const ry = trackTop + trackH;
+        ctx.fillStyle = '#0b1120';
+        ctx.fillRect(0, ry, W, radarH);
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry); ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 11px Pretendard, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`📡 전체 ${sorted.length}명 주자 위치`, 14, ry + 16);
+
+        // Mini track line
+        const barY = ry + 30;
+        ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(startX, barY); ctx.lineTo(finishX, barY); ctx.stroke();
+
+        // Plot ALL 60-100 players as dots!
+        for (let i = sorted.length - 1; i >= 0; i--) {
+          const p = sorted[i];
+          const ratio = Math.min(0.99, (p.roundScore || 0) / finishGoal);
+          const px = startX + ratio * raceWidth;
+          const isMe = state.mode === 'sim' && p.id === 'sim_me';
+          ctx.fillStyle = isMe ? '#fbbf24' : (p.color || '#38bdf8');
+          ctx.beginPath();
+          ctx.arc(px, barY + ((i % 3) - 1) * 3.5, isMe ? 6 : 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          if (isMe) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 5. Photo-Finish Camera Flash overlay
+      if (photoFinishFlash > 0) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${photoFinishFlash})`;
+        ctx.fillRect(0, 0, W, H);
+        photoFinishFlash = Math.max(0, photoFinishFlash - 0.04);
+      }
+    }
+    requestAnimationFrame(drawStadiumRaceFrame);
+
+    /* =========================================================================
+       7. GAME LIFECYCLE (COUNTDOWN -> PLAY -> FINISH)
     ========================================================================= */
     function startSelectedGame() {
       if (state.isPlaying) {
@@ -675,13 +1244,20 @@
         return;
       }
       const game = GAMES.find(g => g.id === state.selectedGameId);
+      state.roundId++;
       state.teams.forEach(t => t.roundScore = 0);
+      Object.values(state.simPlayers).forEach(p => p.roundScore = 0);
       Object.values(state.players).forEach(p => p.roundScore = 0);
+      runnerAnimState.clear();
       myRoundScore = 0;
       document.getElementById('simMyScore').textContent = '0';
+      document.getElementById('bigScreenLiveBanner').classList.add('hidden');
       setScoreView('round');
 
-      // 3-2-1 Countdown
+      if (state.mode === 'host') {
+        syncHostMetaToCloud('countdown');
+      }
+
       const overlay = document.getElementById('countdownOverlay');
       const label = document.getElementById('countdownLabel');
       const numEl = document.getElementById('countdownNumber');
@@ -719,47 +1295,74 @@
       btn.textContent = '⏹ 조기 종료';
       btn.className = 'glow-btn px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm';
 
-      updateBigScreenBanner(game);
-
-      // Broadcast start to connected players in Host mode
       if (state.mode === 'host') {
-        broadcastToPlayers({ type: 'START_GAME', gameId: game.id, duration: game.duration, quizzes });
+        syncHostMetaToCloud('playing');
+        broadcastToPlayers({
+          type: 'START_GAME',
+          roundId: state.roundId,
+          gameId: game.id,
+          duration: game.duration,
+          quizzes
+        });
       }
 
-      // Mount phone controller in Sim mode
       if (state.mode === 'sim') {
         mountMiniGame('simPhoneContent', game.id, (deltaOrAbsolute, isAbsolute = false) => {
           myRoundScore = isAbsolute ? Math.max(0, Math.round(deltaOrAbsolute)) : Math.max(0, myRoundScore + deltaOrAbsolute);
           document.getElementById('simMyScore').textContent = myRoundScore;
-          const lion = state.teams.find(t => t.id === 'lion');
-          lion.roundScore = myRoundScore;
-          renderRaceBars();
-          updateBigScreenBanner(game);
+          if (state.playStyle === 'solo') {
+            state.simPlayers['sim_me'].roundScore = myRoundScore;
+          } else {
+            state.teams.find(t => t.id === 'lion').roundScore = myRoundScore;
+          }
+          scheduleRenderRaceBars();
         });
 
-        // AI opponents simulation
+        // AI opponents simulation (supports 60~100 solo players OR 5 AI teams!)
         aiInterval = setInterval(() => {
           if (!state.isPlaying) return;
-          state.teams.forEach(t => {
-            if (t.id === 'lion') return;
-            if (game.id === 'ten') {
-              // AI stops near 10s
-              if (state.timeLeft <= 6 && t.roundScore === 0) {
-                const err = Math.random() * 1.6;
-                t.roundScore = Math.max(20, Math.round(1000 - err * 450));
+          if (state.playStyle === 'solo') {
+            Object.values(state.simPlayers).forEach(p => {
+              if (p.id === 'sim_me') return;
+              const sk = p.skill || 0.85;
+              if (game.id === 'ten') {
+                if (state.timeLeft <= 6 && p.roundScore === 0) {
+                  const err = Math.random() * 1.9;
+                  p.roundScore = Math.max(20, Math.round(1000 - err * 430));
+                }
+              } else if (game.id === 'reaction') {
+                if (Math.random() < 0.18 && p.roundScore < 980) {
+                  p.roundScore += Math.floor((110 + Math.random() * 170) * sk);
+                }
+              } else if (game.id === 'quiz') {
+                if (Math.random() < 0.18 * sk) p.roundScore += 100;
+              } else {
+                // Realistic bursty sprinting so overtaking happens constantly!
+                const burst = Math.random() < 0.15 ? 1.8 : 1;
+                p.roundScore += Math.floor((Math.random() * 34 + 6) * sk * burst);
               }
-            } else if (game.id === 'reaction') {
-              if (Math.random() < 0.22 && t.roundScore < 950) {
-                t.roundScore += Math.floor(120 + Math.random() * 180);
+            });
+          } else {
+            state.teams.forEach(t => {
+              if (t.id === 'lion') return;
+              if (game.id === 'ten') {
+                if (state.timeLeft <= 6 && t.roundScore === 0) {
+                  const err = Math.random() * 1.6;
+                  t.roundScore = Math.max(20, Math.round(1000 - err * 450));
+                }
+              } else if (game.id === 'reaction') {
+                if (Math.random() < 0.22 && t.roundScore < 950) {
+                  t.roundScore += Math.floor(120 + Math.random() * 180);
+                }
+              } else if (game.id === 'quiz') {
+                if (Math.random() < 0.25) t.roundScore += 100;
+              } else {
+                t.roundScore += Math.floor(Math.random() * 38 + 8);
               }
-            } else if (game.id === 'quiz') {
-              if (Math.random() < 0.25) t.roundScore += 100;
-            } else {
-              t.roundScore += Math.floor(Math.random() * 38 + 8);
-            }
-          });
-          renderRaceBars();
-        }, 450);
+            });
+          }
+          scheduleRenderRaceBars();
+        }, 380);
       }
 
       gameTimerInterval = setInterval(() => {
@@ -783,50 +1386,47 @@
         btn.textContent = '▶ 게임 시작';
         btn.className = 'glow-btn px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm shadow-lg shadow-orange-500/25';
       }
-      document.getElementById('bigScreenLiveBanner').classList.add('hidden');
 
       if (wasPlaying && finishedNaturally) {
+        if (state.selectedGameId === 'tap') photoFinishFlash = 0.85;
         const isPractice = document.getElementById('practiceToggle').checked;
+        const list = getActiveCompetitors();
         if (!isPractice) {
-          state.teams.forEach(t => { t.totalScore += Math.round(t.roundScore); });
+          list.forEach(item => { item.totalScore = (item.totalScore || 0) + Math.round(item.roundScore || 0); });
         }
+
         playFanfare();
-        fireConfetti(90);
-        const topTeam = [...state.teams].sort((a, b) => b.roundScore - a.roundScore)[0];
+        fireConfetti(100);
+
+        const sorted = [...list].sort((a, b) => (b.roundScore || 0) - (a.roundScore || 0));
+        const top = sorted[0];
         const banner = document.getElementById('bigScreenLiveBanner');
-        banner.classList.remove('hidden');
-        banner.innerHTML = `
-          <div class="text-xs font-bold text-amber-400">라운드 종료 ${isPractice ? '(연습 판 - 누적 미반영)' : '· 종합 점수 반영 완료!'}</div>
-          <div class="text-2xl font-black mt-1">🏆 라운드 1위: ${topTeam.emoji} ${topTeam.name} (${Math.round(topTeam.roundScore).toLocaleString()}점)</div>
-        `;
-        if (state.mode === 'sim') renderPhoneIdle('simPhoneContent', `라운드 종료! 내 점수: ${myRoundScore}점`);
-        if (state.mode === 'host') broadcastToPlayers({ type: 'END_GAME', winner: topTeam });
+        if (top) {
+          const top3Str = sorted.slice(0, 3).map((x, i) => `${['🥇','🥈','🥉'][i]} ${escapeHtml(x.name)} (${Math.round(x.roundScore || 0).toLocaleString()}점)`).join('  ·  ');
+          banner.classList.remove('hidden');
+          banner.innerHTML = `
+            <div class="text-xs font-bold text-amber-400">라운드 종료 ${isPractice ? '(연습 판 - 누적 미반영)' : '· 종합 점수 반영 완료!'}</div>
+            <div class="text-2xl font-black mt-1">🏆 라운드 1위: ${top.emoji || '🏃'} ${escapeHtml(top.name)} (${Math.round(top.roundScore || 0).toLocaleString()}점)</div>
+            <div class="text-xs text-slate-300 mt-1.5">${top3Str}</div>
+          `;
+        }
+
+        if (state.mode === 'sim') {
+          const myRank = state.playStyle === 'solo'
+            ? sorted.findIndex(p => p.id === 'sim_me') + 1
+            : sorted.findIndex(t => t.id === 'lion') + 1;
+          renderPhoneIdle('simPhoneContent', `라운드 종료! 내 최종 순위: ${myRank}위 / ${sorted.length}명 (${myRoundScore.toLocaleString()}점)`);
+        }
+        if (state.mode === 'host') {
+          syncHostMetaToCloud('ended', top ? { name: top.name, emoji: top.emoji, score: Math.round(top.roundScore || 0) } : null);
+          broadcastToPlayers({ type: 'END_GAME', winner: top });
+        }
         renderRaceBars();
       }
     }
 
-    function updateBigScreenBanner(game) {
-      const banner = document.getElementById('bigScreenLiveBanner');
-      if (game.id === 'tap') {
-        const total = state.teams.reduce((s, t) => s + t.roundScore, 0);
-        const pct = Math.min(100, Math.round((total / 1800) * 100));
-        banner.classList.remove('hidden');
-        banner.innerHTML = `
-          <div class="flex items-center justify-center gap-4">
-            <span class="text-4xl ${pct >= 100 ? 'animate-bounce' : ''}">${pct >= 100 ? '🎊' : '🥥'}</span>
-            <div class="text-left">
-              <div class="text-xs text-slate-400">전체 팀 박 터뜨리기 게이지</div>
-              <div class="text-lg font-black text-amber-300">${pct >= 100 ? '박이 쩍! 터졌습니다! 🎉' : `누적 타격 파워 ${pct}%`}</div>
-            </div>
-          </div>
-        `;
-      } else {
-        banner.classList.add('hidden');
-      }
-    }
-
     /* =========================================================================
-       6. SIX INTERACTIVE MINI-GAMES (MOBILE CONTROLLER)
+       8. SIX INTERACTIVE MINI-GAMES (UPGRADED DUAL-FOOT SPRINT CONTROLLER)
     ========================================================================= */
     let activeCleanupFns = [];
     function cleanupMiniGameTimers() {
@@ -842,7 +1442,7 @@
         <div class="text-center space-y-3 px-4">
           <div class="text-6xl">${g.icon}</div>
           <div class="text-xl font-black text-white">${g.name}</div>
-          <p class="text-xs text-slate-400 leading-relaxed">${customMsg || g.desc}</p>
+          <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(customMsg || g.desc)}</p>
           <div class="pt-2">
             <span class="inline-block px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold text-amber-300">
               ${state.mode === 'sim' ? '왼쪽 상단 [▶ 게임 시작]을 눌러주세요!' : '호스트가 게임을 시작하면 자동 전환됩니다'}
@@ -857,35 +1457,106 @@
       const el = document.getElementById(containerId);
       if (!el) return;
 
-      /* --- GAME 1: 연타 폭격 --- */
+      /* --- GAME 1: 연타 달리기 시합 (DUAL-FOOT SPRINT CONTROLLER) --- */
       if (gameId === 'tap') {
         let hits = 0;
+        let lastFoot = null;
+        let combo = 0;
+        let recentTaps = [];
+        const myEmoji = state.mode === 'sim'
+          ? (state.playStyle === 'solo' ? state.simPlayers['sim_me'].emoji : '🦁')
+          : myPlayerAvatar;
+
         el.innerHTML = `
-          <div class="w-full h-full flex flex-col items-center justify-between py-4">
-            <div class="text-center">
-              <div class="text-xs text-amber-300 font-bold">미친 듯이 두드리세요!</div>
-              <div id="tapGourd" class="text-7xl mt-3 transition-transform">🥥</div>
-              <div id="tapCountLabel" class="font-mono text-2xl font-black text-white mt-2">0 HIT</div>
+          <div class="w-full h-full flex flex-col justify-between py-2 gap-3">
+            <!-- Mini Personal Sprint Track -->
+            <div class="w-full bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 space-y-2 relative overflow-hidden">
+              <div class="flex items-center justify-between text-xs">
+                <span id="tapSpeedBadge" class="font-mono font-bold text-sky-300">⚡ 0.0 /초</span>
+                <span id="tapComboBadge" class="font-bold text-amber-300">교대 터치 = 부스트!</span>
+              </div>
+              <!-- Track strip -->
+              <div class="relative h-14 rounded-xl bg-gradient-to-r from-red-900 via-red-800 to-red-900 border border-white/20 overflow-hidden flex items-center px-3">
+                <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-white/25"></div>
+                <div class="absolute right-3 inset-y-0 w-2.5 bg-[repeating-linear-gradient(0deg,#fff_0px,#fff_6px,#0f172a_6px,#0f172a_12px)]"></div>
+                <div id="miniRunnerSprite" class="relative z-10 text-3xl transition-transform duration-75" style="transform: translateX(0px);">
+                  <span id="miniRunnerIcon">${myEmoji}</span><span id="miniFlame" class="hidden text-lg">🔥</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span id="tapDistLabel" class="font-black text-white text-base">0.0m</span>
+                <span id="tapCountLabel" class="text-amber-400 font-bold">0 STEP</span>
+              </div>
             </div>
-            <button id="tapBtn" class="glow-btn w-48 h-48 rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 shadow-[0_0_40px_rgba(249,115,22,0.45)] border-4 border-amber-200 flex flex-col items-center justify-center text-slate-950 font-black text-2xl">
-              <span>TAP!</span>
-              <span class="text-xs font-bold mt-1">연타 폭격 💥</span>
-            </button>
+
+            <!-- Dual Alternating Foot Sprint Pads -->
+            <div class="grid grid-cols-2 gap-3 flex-1 min-h-[210px]">
+              <button id="footLeftBtn" class="glow-btn rounded-3xl bg-gradient-to-b from-amber-400 to-orange-600 border-4 border-amber-200/80 shadow-xl shadow-orange-500/25 flex flex-col items-center justify-center text-slate-950 font-black">
+                <span class="text-5xl">🦶</span>
+                <span class="text-lg mt-2">왼발</span>
+                <span class="text-[11px] font-bold opacity-80">LEFT</span>
+              </button>
+              <button id="footRightBtn" class="glow-btn rounded-3xl bg-gradient-to-b from-sky-400 to-indigo-600 border-4 border-sky-200/80 shadow-xl shadow-sky-500/25 flex flex-col items-center justify-center text-white font-black">
+                <span class="text-5xl" style="transform: scaleX(-1); display:inline-block;">🦶</span>
+                <span class="text-lg mt-2">오른발</span>
+                <span class="text-[11px] font-bold opacity-80">RIGHT</span>
+              </button>
+            </div>
           </div>
         `;
-        const btn = el.querySelector('#tapBtn');
-        const gourd = el.querySelector('#tapGourd');
-        const lbl = el.querySelector('#tapCountLabel');
-        const onHit = (e) => {
-          e.preventDefault();
+
+        const leftBtn = el.querySelector('#footLeftBtn');
+        const rightBtn = el.querySelector('#footRightBtn');
+        const runner = el.querySelector('#miniRunnerSprite');
+        const flame = el.querySelector('#miniFlame');
+        const speedEl = el.querySelector('#tapSpeedBadge');
+        const comboEl = el.querySelector('#tapComboBadge');
+        const distEl = el.querySelector('#tapDistLabel');
+        const cntEl = el.querySelector('#tapCountLabel');
+
+        const step = (foot, e) => {
+          if (e) e.preventDefault();
+          const nowTs = performance.now();
           hits++;
-          playTone(320 + (hits % 12) * 35, 0.04, 'square', 0.08);
-          lbl.textContent = `${hits} HIT`;
-          gourd.textContent = hits >= 50 ? '🎊' : hits >= 25 ? '💥' : '🥥';
-          gourd.style.transform = `scale(${1 + Math.min(0.35, (hits % 5) * 0.07)})`;
-          reportScore(15);
+          recentTaps.push(nowTs);
+          recentTaps = recentTaps.filter(t => nowTs - t <= 1000);
+          const tps = recentTaps.length;
+
+          const isAlternating = lastFoot !== null && lastFoot !== foot;
+          combo = isAlternating ? combo + 1 : 0;
+          lastFoot = foot;
+
+          const pts = combo >= 3 ? 18 : 15;
+          if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
+          playTone(300 + Math.min(480, (hits % 14) * 32 + (combo >= 3 ? 80 : 0)), 0.035, 'triangle', 0.08);
+
+          const distM = Math.min(100, (hits * 1.15));
+          distEl.textContent = `${distM.toFixed(1)}m`;
+          cntEl.textContent = `${hits} STEP`;
+          speedEl.textContent = `⚡ ${tps.toFixed(1)} /초`;
+          comboEl.textContent = combo >= 3 ? `🔥 리듬 부스트 x${combo}!` : '좌우 번갈아 터치!';
+          flame.classList.toggle('hidden', tps < 6);
+
+          const maxShift = Math.max(120, el.clientWidth - 115);
+          const px = Math.min(maxShift, (distM / 100) * maxShift);
+          const tilt = foot === 'L' ? -7 : 7;
+          runner.style.transform = `translateX(${px}px) rotate(${tilt}deg)`;
+
+          reportScore(pts);
         };
-        btn.addEventListener('pointerdown', onHit);
+
+        leftBtn.addEventListener('pointerdown', (e) => step('L', e));
+        rightBtn.addEventListener('pointerdown', (e) => step('R', e));
+
+        // Keyboard support for PC testing (ArrowLeft / ArrowRight / A / D / Space)
+        const keyHandler = (e) => {
+          if (e.repeat) return;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') step('L');
+          else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') step('R');
+          else if (e.key === ' ') { e.preventDefault(); step(lastFoot === 'L' ? 'R' : 'L'); }
+        };
+        window.addEventListener('keydown', keyHandler);
+        activeCleanupFns.push(() => window.removeEventListener('keydown', keyHandler));
       }
 
       /* --- GAME 2: 흔들흔들 골든애플 --- */
@@ -900,7 +1571,7 @@
               <div id="appleCount" class="font-mono text-xl font-black text-amber-300 mt-2">🍎 0개 수확</div>
             </div>
             <div class="w-full bg-slate-900/90 border border-slate-700 rounded-2xl p-4 text-center">
-              <div class="text-xs text-slate-400 mb-2">PC 테스트: 마우스를 빠르게 흔들거나 버튼 연타</div>
+              <div class="text-xs text-slate-400 mb-2">PC/모바일 터치 연타도 가능!</div>
               <button id="shakeFallbackBtn" class="glow-btn w-full py-4 rounded-xl bg-gradient-to-r from-emerald-400 to-lime-500 text-slate-950 font-black text-lg">🍎 흔들기!</button>
             </div>
           </div>
@@ -925,17 +1596,12 @@
           if (force > 22) harvest();
         };
         window.addEventListener('devicemotion', motionHandler);
-
         const moveHandler = (e) => {
-          if (lastX !== null && Math.abs(e.clientX - lastX) > 28) {
-            harvest();
-            lastX = e.clientX;
-          } else if (lastX === null) lastX = e.clientX;
+          if (lastX !== null && Math.abs(e.clientX - lastX) > 28) { harvest(); lastX = e.clientX; }
+          else if (lastX === null) lastX = e.clientX;
         };
-        const zone = el.querySelector('#shakeZone');
-        zone.addEventListener('pointermove', moveHandler);
+        el.querySelector('#shakeZone').addEventListener('pointermove', moveHandler);
         el.querySelector('#shakeFallbackBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); harvest(); });
-
         activeCleanupFns.push(() => window.removeEventListener('devicemotion', motionHandler));
       }
 
@@ -983,12 +1649,7 @@
 
       /* --- GAME 4: 순간포착 반응속도 --- */
       else if (gameId === 'reaction') {
-        let round = 0;
-        let waitingGreen = false;
-        let greenStart = 0;
-        let totalPts = 0;
-        let timeoutId = null;
-
+        let round = 0, waitingGreen = false, greenStart = 0, totalPts = 0, timeoutId = null;
         el.innerHTML = `
           <div class="w-full h-full flex flex-col items-center justify-between py-4 text-center">
             <div class="text-xs text-slate-300 font-bold" id="reactStatus">초록불이 켜지면 즉시 터치! (1 / 3)</div>
@@ -1017,7 +1678,6 @@
           pad.className = 'w-full flex-1 my-4 rounded-3xl bg-rose-600 flex flex-col items-center justify-center';
           icon.textContent = '🔴';
           label.textContent = '기다리세요...';
-
           timeoutId = setTimeout(() => {
             waitingGreen = true;
             greenStart = performance.now();
@@ -1050,7 +1710,6 @@
           waitingGreen = false;
           setTimeout(scheduleNext, 650);
         });
-
         activeCleanupFns.push(() => clearTimeout(timeoutId));
         scheduleNext();
       }
@@ -1068,7 +1727,6 @@
         `;
         const btns = el.querySelectorAll('.mole-cell');
         const stateCells = Array(9).fill('');
-
         const iv = setInterval(() => {
           stateCells.fill('');
           const count = 2 + Math.floor(Math.random() * 2);
@@ -1084,7 +1742,6 @@
           });
         }, 720);
         activeCleanupFns.push(() => clearInterval(iv));
-
         btns.forEach((b, i) => {
           b.addEventListener('pointerdown', (e) => {
             e.preventDefault();
@@ -1110,23 +1767,18 @@
             <div class="w-full h-full flex flex-col justify-between py-2">
               <div class="bg-slate-900/90 border border-indigo-500/40 rounded-2xl p-4 text-center">
                 <div class="text-[11px] font-bold text-indigo-300 mb-1">문제 #${qIdx + 1}</div>
-                <div class="font-extrabold text-base leading-snug text-white">${item.q}</div>
+                <div class="font-extrabold text-base leading-snug text-white">${escapeHtml(item.q)}</div>
               </div>
               <div class="grid grid-cols-1 gap-2 mt-3">
-                ${shuffledOpts.map(opt => `<button class="quiz-opt glow-btn py-3 px-4 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 font-bold text-sm text-left">${opt}</button>`).join('')}
+                ${shuffledOpts.map(opt => `<button class="quiz-opt glow-btn py-3 px-4 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 font-bold text-sm text-left">${escapeHtml(opt)}</button>`).join('')}
               </div>
             </div>
           `;
           el.querySelectorAll('.quiz-opt').forEach(btn => {
             btn.addEventListener('pointerdown', (e) => {
               e.preventDefault();
-              if (btn.textContent === item.a) {
-                playTone(820, 0.1, 'triangle', 0.15);
-                reportScore(100);
-              } else {
-                playTone(200, 0.15, 'sawtooth', 0.1);
-                reportScore(-20);
-              }
+              if (btn.textContent === item.a) { playTone(820, 0.1, 'triangle', 0.15); reportScore(100); }
+              else { playTone(200, 0.15, 'sawtooth', 0.1); reportScore(-20); }
               qIdx++;
               renderQ();
             });
@@ -1137,17 +1789,94 @@
     }
 
     /* =========================================================================
-       7. HOST <-> PLAYER REALTIME SYNC (BroadcastChannel + PeerJS P2P)
+       9. 100-PLAYER DUAL REALTIME SYNC (Cloud /api/room + BroadcastChannel + PeerJS)
     ========================================================================= */
-    function initHostNetwork() {
-      document.getElementById('roomCodeDisplay').textContent = state.roomCode;
-      document.getElementById('qrModalCode').textContent = state.roomCode;
-      const joinUrl = `${location.href.split('?')[0]}?room=${state.roomCode}`;
-      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(joinUrl)}`;
+    function updateQrUrl() {
+      const codeEl = document.getElementById('roomCodeDisplay');
+      if (codeEl) codeEl.textContent = state.roomCode;
+      const modalCode = document.getElementById('qrModalCode');
+      if (modalCode) modalCode.textContent = state.roomCode;
+      const modeText = document.getElementById('qrModeText');
+      if (modeText) modeText.textContent = state.playStyle === 'solo' ? '개인전 (이름만 입력)' : '팀전 (6팀 대항)';
+
+      const baseUrl = location.href.split('?')[0];
+      const joinUrl = `${baseUrl}?room=${state.roomCode}${state.playStyle === 'team' ? '&style=team' : ''}`;
+      const qrImg = document.getElementById('qrImage');
+      if (qrImg) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(joinUrl)}`;
+    }
+
+    async function checkCloudApiStatus() {
+      try {
+        const res = await fetch('/api/room?action=status', { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        state.cloudEnabled = Boolean(data.cloudEnabled);
+        return state.cloudEnabled;
+      } catch (e) {
+        state.cloudEnabled = false;
+        return false;
+      }
+    }
+
+    async function syncHostMetaToCloud(status = 'idle', winner = null) {
+      if (!state.cloudEnabled) return;
+      const game = GAMES.find(g => g.id === state.selectedGameId);
+      try {
+        await fetch('/api/room', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'host_sync',
+            roomCode: state.roomCode,
+            meta: {
+              playStyle: state.playStyle,
+              gameId: state.selectedGameId,
+              duration: game ? game.duration : 15,
+              status,
+              roundId: state.roundId,
+              quizzes,
+              winner
+            }
+          })
+        });
+      } catch (_) {}
+    }
+
+    async function pollHostCloud() {
+      if (!state.cloudEnabled || state.mode !== 'host') return;
+      try {
+        const res = await fetch(`/api/room?action=poll_host&roomCode=${encodeURIComponent(state.roomCode)}&roundId=${state.roundId}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.players) return;
+
+        let countChanged = false;
+        const incomingIds = Object.keys(data.players);
+        if (incomingIds.length !== Object.keys(state.players).length) countChanged = true;
+
+        for (const [pid, p] of Object.entries(data.players)) {
+          const prev = state.players[pid];
+          state.players[pid] = {
+            ...p,
+            totalScore: prev ? (prev.totalScore || 0) : 0,
+            roundScore: Number(p.roundScore || 0)
+          };
+        }
+
+        if (countChanged) renderConnectedPlayers();
+        if (state.playStyle === 'team') recalcHostTeamAverages();
+        else scheduleRenderRaceBars();
+      } catch (_) {}
+    }
+
+    async function initHostNetwork() {
+      updateQrUrl();
+      const statusEl = document.getElementById('peerStatusBadge');
+      statusEl.textContent = '서버 연결 확인 중...';
 
       // 1) BroadcastChannel (same device / multi-tab instant sync)
       if (!bc) {
-        bc = new BroadcastChannel('party_arcade_live_v1');
+        bc = new BroadcastChannel('party_arcade_live_v2');
         bc.onmessage = (ev) => {
           if (state.mode !== 'host') return;
           const msg = ev.data;
@@ -1156,38 +1885,60 @@
         };
       }
 
-      // 2) PeerJS (cross-device WebRTC P2P over Internet)
+      // 2) Check 100-player Cloud API (/api/room + Upstash Redis)
+      const cloudOk = await checkCloudApiStatus();
+      if (cloudOk) {
+        statusEl.textContent = '🟢 클라우드 LIVE (100명+ 지원)';
+        statusEl.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold';
+        await syncHostMetaToCloud('idle');
+        if (hostPollInterval) clearInterval(hostPollInterval);
+        hostPollInterval = setInterval(pollHostCloud, 500);
+        return;
+      }
+
+      // 3) Fallback: PeerJS WebRTC P2P
       if (!peer && typeof Peer !== 'undefined') {
-        const statusEl = document.getElementById('peerStatusBadge');
-        statusEl.textContent = '서버 연결 중...';
         try {
           peer = new Peer('party-arcade-' + state.roomCode);
           peer.on('open', () => {
-            statusEl.textContent = '🟢 온라인 LIVE';
-            statusEl.className = 'text-[11px] px-2 py-1 rounded-md bg-emerald-500/20 text-emerald-300';
+            statusEl.textContent = '🟡 P2P LIVE (100명 서버 안내)';
+            statusEl.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold';
           });
           peer.on('connection', (conn) => {
             hostConnections.push(conn);
             conn.on('data', (msg) => handleIncomingPlayerMsg(msg));
           });
           peer.on('error', () => {
-            statusEl.textContent = '🟡 로컬 멀티탭 모드';
+            statusEl.textContent = '🟡 로컬 멀티탭 (100명 서버 안내)';
           });
         } catch (e) {
-          statusEl.textContent = '🟡 로컬 멀티탭 모드';
+          statusEl.textContent = '🟡 로컬 멀티탭 (100명 서버 안내)';
         }
+      } else {
+        statusEl.textContent = '🟡 P2P LIVE (100명 서버 안내)';
       }
     }
 
     function handleIncomingPlayerMsg(msg) {
       if (msg.type === 'JOIN') {
-        state.players[msg.playerId] = { name: msg.name, teamId: msg.teamId, roundScore: 0 };
+        const prev = state.players[msg.playerId];
+        state.players[msg.playerId] = {
+          id: msg.playerId,
+          name: msg.name || '참가자',
+          emoji: msg.emoji || '🏃',
+          color: msg.color || RUNNER_COLORS[Object.keys(state.players).length % RUNNER_COLORS.length],
+          teamId: msg.teamId || 'lion',
+          roundScore: prev ? (prev.roundScore || 0) : 0,
+          totalScore: prev ? (prev.totalScore || 0) : 0
+        };
         renderConnectedPlayers();
-        broadcastToPlayers({ type: 'JOIN_ACK', playerId: msg.playerId, roomCode: state.roomCode });
+        scheduleRenderRaceBars();
+        broadcastToPlayers({ type: 'JOIN_ACK', playerId: msg.playerId, playStyle: state.playStyle });
       } else if (msg.type === 'SCORE') {
         if (state.players[msg.playerId]) {
-          state.players[msg.playerId].roundScore = msg.score;
-          recalcHostTeamAverages();
+          state.players[msg.playerId].roundScore = Number(msg.score || 0);
+          if (state.playStyle === 'team') recalcHostTeamAverages();
+          else scheduleRenderRaceBars();
         }
       }
     }
@@ -1196,11 +1947,11 @@
       state.teams.forEach(t => {
         const members = Object.values(state.players).filter(p => p.teamId === t.id);
         if (members.length > 0) {
-          const sum = members.reduce((s, m) => s + m.roundScore, 0);
+          const sum = members.reduce((s, m) => s + (m.roundScore || 0), 0);
           t.roundScore = Math.round(sum / members.length);
         }
       });
-      renderRaceBars();
+      scheduleRenderRaceBars();
     }
 
     function broadcastToPlayers(payload) {
@@ -1214,19 +1965,63 @@
       document.getElementById('connectedCount').textContent = list.length;
       const box = document.getElementById('connectedList');
       if (list.length === 0) {
-        box.textContent = '아직 접속한 참가자가 없습니다.';
+        box.textContent = '아직 접속한 참가자가 없습니다. 위 QR 코드를 스캔하거나 방 코드를 입력해 입장하세요!';
         return;
       }
       box.innerHTML = list.map(p => {
-        const t = TEAMS_TEMPLATE.find(x => x.id === p.teamId);
-        return `<span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-semibold">${t.emoji} ${p.name}</span>`;
+        const sub = state.playStyle === 'team' ? ` · ${(TEAMS_TEMPLATE.find(x => x.id === p.teamId) || {}).name || ''}` : '';
+        return `<span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-semibold">${p.emoji || '🏃'} ${escapeHtml(p.name)}${sub}</span>`;
       }).join('');
     }
 
+    async function clearConnectedPlayers() {
+      if (!confirm('접속자 명단을 비울까요?')) return;
+      state.players = {};
+      renderConnectedPlayers();
+      renderRaceBars();
+      if (state.cloudEnabled) {
+        try {
+          await fetch('/api/room', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'clear_players', roomCode: state.roomCode })
+          });
+        } catch (_) {}
+      }
+    }
+
+    function sendConnectedToRaffle() {
+      const names = Object.values(state.players).map(p => p.name).filter(Boolean);
+      if (names.length < 2) {
+        alert('경품 추첨을 하려면 최소 2명 이상의 접속자가 필요합니다!');
+        return;
+      }
+      document.getElementById('raffleNamesInput').value = names.join('\n');
+      switchMode('raffle');
+      syncRaffleNames();
+    }
+
+    function importConnectedToRaffle() {
+      const source = Object.keys(state.players).length >= 2 ? Object.values(state.players) : Object.values(state.simPlayers);
+      const names = source.map(p => p.name).filter(Boolean);
+      document.getElementById('raffleNamesInput').value = names.join('\n');
+      syncRaffleNames();
+    }
+
+    function renderJoinAvatarGrid() {
+      const grid = document.getElementById('joinAvatarGrid');
+      if (!grid) return;
+      grid.innerHTML = AVATARS.map(av => `
+        <button type="button" onclick="pickJoinAvatar('${av}')" class="p-1.5 rounded-xl border text-xl transition ${myPlayerAvatar === av ? 'bg-amber-500/25 border-amber-400 scale-105' : 'bg-slate-900 border-slate-800 hover:border-slate-600'}">${av}</button>
+      `).join('');
+    }
+    function pickJoinAvatar(av) { myPlayerAvatar = av; renderJoinAvatarGrid(); playTone(600, 0.04); }
+
     function renderJoinTeamGrid() {
       const grid = document.getElementById('joinTeamGrid');
+      if (!grid) return;
       grid.innerHTML = TEAMS_TEMPLATE.map(t => `
-        <button onclick="pickJoinTeam('${t.id}')" class="p-2 rounded-xl border text-center transition ${myPlayerTeam === t.id ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-900 border-slate-800'}">
+        <button type="button" onclick="pickJoinTeam('${t.id}')" class="p-2 rounded-xl border text-center transition ${myPlayerTeam === t.id ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-900 border-slate-800'}">
           <div class="text-2xl">${t.emoji}</div>
           <div class="text-[11px] font-bold mt-0.5">${t.name}</div>
         </button>
@@ -1234,67 +2029,202 @@
     }
     function pickJoinTeam(tid) { myPlayerTeam = tid; renderJoinTeamGrid(); }
 
-    function joinHostRoom() {
+    async function joinHostRoom() {
       const code = document.getElementById('joinCodeInput').value.trim();
-      const name = document.getElementById('joinNameInput').value.trim() || '플레이어';
+      const name = document.getElementById('joinNameInput').value.trim();
       if (code.length !== 4) { alert('4자리 방 코드를 입력해주세요!'); return; }
+      if (!name) { alert('내 이름(닉네임)을 입력해주세요!'); document.getElementById('joinNameInput').focus(); return; }
+
       myPlayerName = name;
+      const isTeamMode = !document.getElementById('joinTeamSection').classList.contains('hidden');
       const team = TEAMS_TEMPLATE.find(t => t.id === myPlayerTeam);
 
       document.getElementById('playerJoinScreen').classList.add('hidden');
       document.getElementById('playerPlayScreen').classList.remove('hidden');
-      document.getElementById('realPlayerEmoji').textContent = team.emoji;
-      document.getElementById('realPlayerTitle').textContent = `${name} (${team.name})`;
+      document.getElementById('realPlayerEmoji').textContent = isTeamMode ? team.emoji : myPlayerAvatar;
+      document.getElementById('realPlayerTitle').textContent = isTeamMode ? `${name} (${team.name})` : name;
       document.getElementById('realPlayerRoomLabel').textContent = `ROOM ${code}`;
-      document.getElementById('playerConnStatus').textContent = '🟢 연결됨';
-      renderPhoneIdle('realPhoneContent', '연결 완료! 호스트의 게임 시작을 기다리는 중...');
+      document.getElementById('playerConnStatus').textContent = '연결 중...';
+      renderPhoneIdle('realPhoneContent', '연결 완료! 호스트가 게임을 시작하면 화면이 자동 전환됩니다.');
 
-      const sendToHost = (payload) => {
-        const msg = { ...payload, roomCode: code, playerId: myPlayerId };
+      // Batched score sender (throttled to every 400ms for smooth 100-player concurrency!)
+      let pendingScore = null;
+      let scoreFlushTimer = null;
+
+      const sendScoreImmediate = async (scoreVal, roundIdVal) => {
+        const msg = { type: 'SCORE', score: scoreVal, roomCode: code, playerId: myPlayerId };
         if (bc) bc.postMessage(msg);
         if (playerConn && playerConn.open) playerConn.send(msg);
+        if (state.cloudEnabled) {
+          try {
+            await fetch('/api/room', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'score',
+                roomCode: code,
+                roundId: roundIdVal || currentPlayerRoundId || 1,
+                playerId: myPlayerId,
+                score: scoreVal
+              })
+            });
+          } catch (_) {}
+        }
+      };
+
+      const queueScoreSend = (scoreVal) => {
+        pendingScore = scoreVal;
+        if (!scoreFlushTimer) {
+          scoreFlushTimer = setTimeout(() => {
+            scoreFlushTimer = null;
+            if (pendingScore !== null) {
+              const s = pendingScore;
+              pendingScore = null;
+              sendScoreImmediate(s, currentPlayerRoundId);
+            }
+          }, 380);
+        }
+      };
+
+      const startGameOnPhone = (gameId, roundId, incomingQuizzes) => {
+        if (incomingQuizzes) quizzes = incomingQuizzes;
+        currentPlayerRoundId = roundId || (currentPlayerRoundId + 1);
+        myRoundScore = 0;
+        document.getElementById('realPlayerScore').textContent = '0';
+        mountMiniGame('realPhoneContent', gameId, (deltaOrAbs, isAbs = false) => {
+          myRoundScore = isAbs ? Math.max(0, Math.round(deltaOrAbs)) : Math.max(0, myRoundScore + deltaOrAbs);
+          document.getElementById('realPlayerScore').textContent = myRoundScore;
+          queueScoreSend(myRoundScore);
+        });
+      };
+
+      const endGameOnPhone = (winner) => {
+        if (scoreFlushTimer) { clearTimeout(scoreFlushTimer); scoreFlushTimer = null; }
+        sendScoreImmediate(myRoundScore, currentPlayerRoundId);
+        cleanupMiniGameTimers();
+        const wText = winner ? ` (1위: ${winner.name})` : '';
+        renderPhoneIdle('realPhoneContent', `라운드 종료! 내 점수: ${myRoundScore.toLocaleString()}점${wText}`);
       };
 
       const handleHostMsg = (msg) => {
         if (msg.roomCode !== code) return;
         if (msg.type === 'START_GAME') {
-          if (msg.quizzes) quizzes = msg.quizzes;
-          myRoundScore = 0;
-          document.getElementById('realPlayerScore').textContent = '0';
-          mountMiniGame('realPhoneContent', msg.gameId, (deltaOrAbs, isAbs = false) => {
-            myRoundScore = isAbs ? Math.max(0, Math.round(deltaOrAbs)) : Math.max(0, myRoundScore + deltaOrAbs);
-            document.getElementById('realPlayerScore').textContent = myRoundScore;
-            sendToHost({ type: 'SCORE', score: myRoundScore });
-          });
+          startGameOnPhone(msg.gameId, msg.roundId, msg.quizzes);
         } else if (msg.type === 'END_GAME') {
-          cleanupMiniGameTimers();
-          renderPhoneIdle('realPhoneContent', `라운드 종료! 내 최종 점수: ${myRoundScore}점`);
+          endGameOnPhone(msg.winner);
         }
       };
 
-      if (!bc) bc = new BroadcastChannel('party_arcade_live_v1');
-      bc.onmessage = (ev) => handleHostMsg(ev.data);
-      sendToHost({ type: 'JOIN', name, teamId: myPlayerTeam });
-
-      // Also attempt PeerJS connection for cross-device play
-      if (typeof Peer !== 'undefined') {
+      // Check Cloud 100+ API first
+      const cloudOk = await checkCloudApiStatus();
+      if (cloudOk) {
         try {
-          const p = new Peer();
-          p.on('open', () => {
-            playerConn = p.connect('party-arcade-' + code);
-            playerConn.on('open', () => sendToHost({ type: 'JOIN', name, teamId: myPlayerTeam }));
-            playerConn.on('data', (msg) => handleHostMsg(msg));
+          const jRes = await fetch('/api/room', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'join',
+              roomCode: code,
+              playerId: myPlayerId,
+              name,
+              emoji: myPlayerAvatar,
+              color: myPlayerColor,
+              teamId: myPlayerTeam
+            })
           });
-        } catch (e) {}
+          const jData = await jRes.json();
+          if (!jRes.ok) {
+            alert(jData.error || '입장에 실패했습니다.');
+            return;
+          }
+          document.getElementById('playerConnStatus').textContent = '🟢 클라우드 LIVE';
+        } catch (_) {}
+
+        if (playerPollInterval) clearInterval(playerPollInterval);
+        playerPollInterval = setInterval(async () => {
+          try {
+            const r = await fetch(`/api/room?action=room_state&roomCode=${encodeURIComponent(code)}`);
+            if (!r.ok) return;
+            const d = await r.json();
+            if (!d.meta) return;
+
+            const myRank = d.ranks && d.ranks[myPlayerId];
+            const totalP = d.totalPlayers || 0;
+            const rankLbl = document.getElementById('realPlayerRankLabel');
+            if (rankLbl) {
+              rankLbl.textContent = myRank ? `🏆 현재 ${myRank}위 / ${totalP}명` : `접속 중 (${totalP}명)`;
+            }
+
+            if (d.meta.status === 'playing' && (lastPlayerGameState !== 'playing' || currentPlayerRoundId !== d.meta.roundId)) {
+              lastPlayerGameState = 'playing';
+              startGameOnPhone(d.meta.gameId, d.meta.roundId, d.meta.quizzes);
+            } else if (d.meta.status === 'ended' && lastPlayerGameState === 'playing') {
+              lastPlayerGameState = 'ended';
+              endGameOnPhone(d.meta.winner);
+            } else if (d.meta.status === 'idle') {
+              lastPlayerGameState = 'idle';
+            }
+          } catch (_) {}
+        }, 900);
+      }
+
+      // BroadcastChannel (same-device multi-tab)
+      if (!bc) bc = new BroadcastChannel('party_arcade_live_v2');
+      bc.onmessage = (ev) => handleHostMsg(ev.data);
+      const joinPayload = { type: 'JOIN', name, emoji: myPlayerAvatar, color: myPlayerColor, teamId: myPlayerTeam, roomCode: code, playerId: myPlayerId };
+      bc.postMessage(joinPayload);
+
+      // PeerJS fallback when Cloud API is not enabled
+      if (!cloudOk) {
+        document.getElementById('playerConnStatus').textContent = '🟢 연결됨';
+        if (typeof Peer !== 'undefined') {
+          try {
+            const p = new Peer();
+            p.on('open', () => {
+              playerConn = p.connect('party-arcade-' + code);
+              playerConn.on('open', () => playerConn.send(joinPayload));
+              playerConn.on('data', (msg) => handleHostMsg(msg));
+            });
+          } catch (e) {}
+        }
       }
     }
 
     function toggleQrModal() {
+      updateQrUrl();
       document.getElementById('qrModal').classList.toggle('hidden');
     }
 
+    function openCloudHelpModal() {
+      const box = document.getElementById('cloudStatusDetail');
+      if (state.cloudEnabled) {
+        box.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold">
+            🟢 클라우드 실시간 서버(Upstash Redis)가 활성화되어 있습니다!
+          </div>
+          <p>최대 <strong>150명 동시 접속</strong>까지 호텔/연회장 Wi-Fi 방화벽 영향 없이 안정적으로 진행할 수 있습니다.</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-bold">
+            🟡 현재 무설정 P2P 모드 (소규모 테스트용, 약 15~30명 권장)
+          </div>
+          <p><strong>연말파티 60~100명 동시 접속</strong>을 끊김 없이 진행하려면, 이미 준비된 <code>/api/room.js</code>에 무료 <strong>Upstash Redis</strong>만 연결하시면 됩니다 (30초 완료):</p>
+          <ol class="list-decimal pl-5 space-y-1.5 text-slate-200">
+            <li>Vercel 대시보드 → <strong>party-arcade-live</strong> → <strong>Storage</strong> 탭 이동</li>
+            <li><strong>Create Database</strong> → <strong>Upstash Redis (무료 플랜)</strong> 선택 후 이 프로젝트에 연결</li>
+            <li>Vercel에서 <strong>Redeploy</strong> 한 번 클릭 → 자동으로 <strong>🟢 클라우드 LIVE (100명+ 지원)</strong>으로 전환됩니다!</li>
+          </ol>
+        `;
+      }
+      document.getElementById('cloudHelpModal').classList.remove('hidden');
+    }
+    function closeCloudHelpModal() {
+      document.getElementById('cloudHelpModal').classList.add('hidden');
+    }
+
     /* =========================================================================
-       8. CUSTOM QUIZ EDITOR
+       10. CUSTOM QUIZ EDITOR
     ========================================================================= */
     function openQuizEditor() {
       document.getElementById('quizModal').classList.remove('hidden');
@@ -1309,8 +2239,8 @@
       box.innerHTML = quizzes.map((q, i) => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
           <div>
-            <div class="font-bold text-slate-200">${i + 1}. ${q.q}</div>
-            <div class="text-emerald-400 mt-0.5">정답: ${q.a} <span class="text-slate-500">(${q.opts.join(', ')})</span></div>
+            <div class="font-bold text-slate-200">${i + 1}. ${escapeHtml(q.q)}</div>
+            <div class="text-emerald-400 mt-0.5">정답: ${escapeHtml(q.a)} <span class="text-slate-500">(${q.opts.map(escapeHtml).join(', ')})</span></div>
           </div>
           <button onclick="deleteQuiz(${i})" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 font-bold shrink-0">삭제</button>
         </div>
@@ -1338,7 +2268,7 @@
     }
 
     /* =========================================================================
-       9. RAFFLE ENGINE (DUCK RACE + LUCKY WHEEL)
+       11. RAFFLE ENGINE (DUCK RACE + LUCKY WHEEL)
     ========================================================================= */
     let raffleTab = 'duck';
     let raffleNames = [];
@@ -1355,10 +2285,7 @@
       const raw = document.getElementById('raffleNamesInput').value;
       raffleNames = raw.split(/\n|,/).map(s => s.trim()).filter(Boolean);
       document.getElementById('raffleCountBadge').textContent = `${raffleNames.length}명`;
-      if (!raffleRunning) {
-        drawDuckScene();
-        drawWheel();
-      }
+      if (!raffleRunning) { drawDuckScene(); drawWheel(); }
     }
     function switchRaffleTab(tab) {
       if (raffleRunning) return;
@@ -1369,14 +2296,12 @@
       document.getElementById('raffle-wheel-panel').classList.toggle('hidden', tab !== 'wheel');
       if (tab === 'duck') drawDuckScene(); else drawWheel();
     }
-
     function announceRaffleWinner(name) {
       raffleWinners.unshift({ name, time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) });
       document.getElementById('raffleWinnerBanner').classList.remove('hidden');
       document.getElementById('raffleWinnerName').textContent = name;
       playFanfare();
       fireConfetti(100);
-
       if (document.getElementById('autoExcludeWinner').checked) {
         raffleNames = raffleNames.filter(n => n !== name);
         document.getElementById('raffleNamesInput').value = raffleNames.join('\n');
@@ -1389,7 +2314,7 @@
       if (raffleWinners.length === 0) { box.textContent = '아직 당첨자가 없습니다.'; return; }
       box.innerHTML = raffleWinners.map((w, i) => `
         <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-900 border border-slate-800">
-          <span class="font-bold text-amber-300">#${raffleWinners.length - i} ${w.name}</span>
+          <span class="font-bold text-amber-300">#${raffleWinners.length - i} ${escapeHtml(w.name)}</span>
           <span class="text-[10px] text-slate-500">${w.time}</span>
         </div>
       `).join('');
@@ -1408,56 +2333,41 @@
       if (raffleTab === 'duck') runDuckRace(); else runLuckyWheel();
     }
 
-    // Duck Race Canvas
     let duckState = [];
     function drawDuckScene(ducks = null) {
       const canvas = document.getElementById('duckCanvas');
       const ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
-
-      // River background
       const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, '#0284c7');
-      grad.addColorStop(1, '#0369a1');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Finish line
+      grad.addColorStop(0, '#0284c7'); grad.addColorStop(1, '#0369a1');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
       const finishX = W - 70;
       for (let y = 0; y < H; y += 20) {
         ctx.fillStyle = (y / 20) % 2 === 0 ? '#fff' : '#0f172a';
         ctx.fillRect(finishX, y, 16, 20);
       }
-
       const list = ducks || raffleNames.slice(0, 12).map((name, i) => ({ name, x: 55, lane: i }));
       const rowH = H / Math.max(1, list.length);
-
       list.forEach((d, i) => {
         const y = rowH * i + rowH / 2;
         ctx.strokeStyle = 'rgba(255,255,255,0.14)';
         ctx.beginPath(); ctx.moveTo(0, rowH * i); ctx.lineTo(W, rowH * i); ctx.stroke();
-
-        // Name tag
         ctx.fillStyle = 'rgba(15,23,42,0.75)';
         ctx.fillRect(d.x - 46, y - 12, 54, 22);
         ctx.fillStyle = '#fff';
         ctx.font = 'bold 12px Pretendard';
         ctx.textAlign = 'center';
         ctx.fillText(d.name.slice(0, 5), d.x - 19, y + 3);
-
-        // Duck emoji
         ctx.font = `${Math.min(30, Math.max(18, rowH * 0.65))}px sans-serif`;
         ctx.fillText('🦆', d.x + 22, y + 8);
       });
     }
-
     function runDuckRace() {
       raffleRunning = true;
       const pool = [...raffleNames].sort(() => Math.random() - 0.5).slice(0, 12);
       const finishX = 730;
       duckState = pool.map((name, i) => ({ name, x: 55, lane: i, speed: 1.8 + Math.random() * 1.5 }));
-
       function step() {
         let winner = null;
         for (const d of duckState) {
@@ -1466,17 +2376,12 @@
           if (d.x + 20 >= finishX && !winner) winner = d.name;
         }
         drawDuckScene(duckState);
-        if (winner) {
-          raffleRunning = false;
-          announceRaffleWinner(winner);
-        } else {
-          requestAnimationFrame(step);
-        }
+        if (winner) { raffleRunning = false; announceRaffleWinner(winner); }
+        else requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
     }
 
-    // Lucky Wheel Canvas
     const WHEEL_COLORS = ['#f59e0b', '#38bdf8', '#10b981', '#f43f5e', '#a855f7', '#fb923c', '#2dd4bf', '#60a5fa'];
     function drawWheel() {
       const canvas = document.getElementById('wheelCanvas');
@@ -1485,43 +2390,23 @@
       ctx.clearRect(0, 0, W, H);
       const list = raffleNames.length ? raffleNames : ['참가자1', '참가자2', '참가자3', '참가자4'];
       const slice = (Math.PI * 2) / list.length;
-
-      ctx.save();
-      ctx.translate(W / 2, H / 2);
-      ctx.rotate(wheelAngle);
-
+      ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(wheelAngle);
       list.forEach((name, i) => {
         const start = i * slice;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, R, start, start + slice);
-        ctx.closePath();
-        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-        ctx.fill();
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.save();
-        ctx.rotate(start + slice / 2);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#0f172a';
-        ctx.font = `bold ${list.length > 16 ? 11 : 14}px Pretendard`;
-        ctx.fillText(name.slice(0, 7), R - 16, 5);
-        ctx.restore();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, start, start + slice); ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length]; ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = list.length > 40 ? 0.8 : 2; ctx.stroke();
+        if (list.length <= 45) {
+          ctx.save(); ctx.rotate(start + slice / 2); ctx.textAlign = 'right'; ctx.fillStyle = '#0f172a';
+          ctx.font = `bold ${list.length > 24 ? 9 : list.length > 16 ? 11 : 14}px Pretendard`;
+          ctx.fillText(name.slice(0, 6), R - 14, 4);
+          ctx.restore();
+        }
       });
-
-      // Center hub
-      ctx.beginPath();
-      ctx.arc(0, 0, 26, 0, Math.PI * 2);
-      ctx.fillStyle = '#0f172a';
-      ctx.fill();
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 4;
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fillStyle = '#0f172a'; ctx.fill();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.stroke();
       ctx.restore();
     }
-
     function runLuckyWheel() {
       raffleRunning = true;
       const list = [...raffleNames];
@@ -1530,51 +2415,51 @@
       const totalRot = Math.PI * 2 * (7 + Math.random() * 4);
       const startTs = performance.now();
       let lastTickIdx = -1;
-
       function frame(now) {
         const t = Math.min(1, (now - startTs) / spinTime);
         const ease = 1 - Math.pow(1 - t, 3.5);
         wheelAngle = startAngle + totalRot * ease;
         drawWheel();
-
         const slice = (Math.PI * 2) / list.length;
         const pointerNorm = ((Math.PI * 1.5 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
         const idx = Math.floor(pointerNorm / slice) % list.length;
-        if (idx !== lastTickIdx) {
-          lastTickIdx = idx;
-          playTone(620, 0.025, 'triangle', 0.06);
-        }
-
-        if (t < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          raffleRunning = false;
-          announceRaffleWinner(list[idx]);
-        }
+        if (idx !== lastTickIdx) { lastTickIdx = idx; playTone(620, 0.025, 'triangle', 0.06); }
+        if (t < 1) requestAnimationFrame(frame);
+        else { raffleRunning = false; announceRaffleWinner(list[idx]); }
       }
       requestAnimationFrame(frame);
     }
 
     /* =========================================================================
-       10. FINAL PODIUM AWARD CEREMONY
+       12. FINAL PODIUM AWARD CEREMONY (SOLO & TEAM)
     ========================================================================= */
     function renderPodiumData() {
-      const sorted = [...state.teams].sort((a, b) => b.totalScore - a.totalScore);
+      const heading = document.getElementById('podiumHeading');
+      const listTitle = document.getElementById('podiumListTitle');
+      if (heading) heading.textContent = state.playStyle === 'solo' ? '🏆 최종 개인전 시상식' : '🏆 최종 팀전 시상식';
+
+      const source = state.playStyle === 'team'
+        ? state.teams
+        : (Object.keys(state.players).length > 0 ? Object.values(state.players) : Object.values(state.simPlayers));
+
+      const sorted = [...source].sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+      if (listTitle) listTitle.textContent = `전체 최종 순위표 (${sorted.length}${state.playStyle === 'solo' ? '명' : '팀'})`;
+
       [1, 2, 3].forEach(rank => {
-        const t = sorted[rank - 1];
-        document.getElementById(`pod${rank}-emoji`).textContent = t.emoji;
+        const t = sorted[rank - 1] || { emoji: '🏅', name: '-', totalScore: 0 };
+        document.getElementById(`pod${rank}-emoji`).textContent = t.emoji || '🏃';
         document.getElementById(`pod${rank}-name`).textContent = t.name;
-        document.getElementById(`pod${rank}-score`).textContent = `${t.totalScore.toLocaleString()}점`;
+        document.getElementById(`pod${rank}-score`).textContent = `${Math.round(t.totalScore || 0).toLocaleString()}점`;
       });
 
       document.getElementById('podiumFullList').innerHTML = sorted.map((t, i) => `
         <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800">
-          <div class="flex items-center gap-2.5">
-            <span class="font-black text-sm w-6 text-amber-400">${i + 1}위</span>
-            <span class="text-xl">${t.emoji}</span>
-            <span class="font-bold text-sm">${t.name}</span>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-black text-sm w-8 text-amber-400 shrink-0">${i + 1}위</span>
+            <span class="text-xl shrink-0">${t.emoji || '🏃'}</span>
+            <span class="font-bold text-sm truncate">${escapeHtml(t.name)}</span>
           </div>
-          <span class="font-mono font-black text-sm text-slate-200">${t.totalScore.toLocaleString()}점</span>
+          <span class="font-mono font-black text-sm text-slate-200 shrink-0">${Math.round(t.totalScore || 0).toLocaleString()}점</span>
         </div>
       `).join('');
     }
@@ -1583,12 +2468,8 @@
       const el = document.getElementById('podium-' + rank);
       el.classList.remove('opacity-0');
       el.classList.add('animate-podium');
-      if (rank === 1) {
-        playFanfare();
-        fireConfetti(160);
-      } else {
-        playTone(rank === 2 ? 660 : 520, 0.25, 'triangle', 0.18);
-      }
+      if (rank === 1) { playFanfare(); fireConfetti(160); }
+      else { playTone(rank === 2 ? 660 : 520, 0.25, 'triangle', 0.18); }
     }
     function resetPodiumReveal() {
       [1, 2, 3].forEach(r => {
@@ -1599,12 +2480,11 @@
     }
 
     /* =========================================================================
-       11. BOOTSTRAP
+       13. BOOTSTRAP
     ========================================================================= */
     renderGameSelector();
     loadSampleNames();
 
-    // Check URL query ?room=XXXX for direct QR phone join
     const urlParams = new URLSearchParams(window.location.search);
     const paramRoom = urlParams.get('room');
     if (paramRoom) {
