@@ -33,6 +33,17 @@ function arrayToHashObj(arr) {
   return out;
 }
 
+function parseScoreEntry(raw) {
+  if (!raw) return { score: 0, detail: '' };
+  if (typeof raw === 'string' && raw.startsWith('{')) {
+    try {
+      const obj = JSON.parse(raw);
+      return { score: Number(obj.s || 0), detail: String(obj.d || '') };
+    } catch (_) {}
+  }
+  return { score: Number(raw || 0), detail: '' };
+}
+
 function sendJson(res, status, data, cacheSeconds = 0) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   if (cacheSeconds > 0) {
@@ -83,7 +94,9 @@ module.exports = async function handler(req, res) {
         for (const [pid, jsonStr] of Object.entries(playersRaw)) {
           try {
             const p = JSON.parse(jsonStr);
-            p.roundScore = Number(scoresRaw[pid] || 0);
+            const parsed = parseScoreEntry(scoresRaw[pid]);
+            p.roundScore = parsed.score;
+            p.roundDetail = parsed.detail;
             players[pid] = p;
           } catch (_) {}
         }
@@ -108,7 +121,7 @@ module.exports = async function handler(req, res) {
           ]);
           const scoresRaw = arrayToHashObj(scoreRes[0]?.result);
           const sorted = Object.entries(scoresRaw)
-            .map(([pid, sc]) => [pid, Number(sc || 0)])
+            .map(([pid, raw]) => [pid, parseScoreEntry(raw).score])
             .sort((a, b) => b[1] - a[1]);
           sorted.forEach(([pid], idx) => {
             ranks[pid] = idx + 1;
@@ -184,10 +197,12 @@ module.exports = async function handler(req, res) {
         const playerId = String(body.playerId || '').slice(0, 32);
         const roundId = String(body.roundId || '0');
         const score = Math.max(0, Math.min(999999, Math.round(Number(body.score || 0))));
+        const detail = String(body.detail || '').slice(0, 64);
         if (!playerId) return sendJson(res, 400, { error: 'playerId required' });
 
+        const payload = detail ? JSON.stringify({ s: score, d: detail }) : String(score);
         await redisPipeline([
-          ['HSET', `pa:room:${roomCode}:r:${roundId}`, playerId, String(score)],
+          ['HSET', `pa:room:${roomCode}:r:${roundId}`, playerId, payload],
           ['EXPIRE', `pa:room:${roomCode}:r:${roundId}`, ROUND_TTL]
         ]);
         return sendJson(res, 200, { ok: true });
