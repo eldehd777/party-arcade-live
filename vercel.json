@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/partyarcade",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/partyarcade/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
